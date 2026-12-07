@@ -39,6 +39,7 @@
   <script src="./static/js/bulma-carousel.min.js"></script>
   <script src="./static/js/bulma-slider.min.js"></script>
   <script src="./static/js/index.js"></script>
+  <script defer src="./static/demo/viewer.js"></script>
 </head>
 <body>
 
@@ -73,6 +74,9 @@
 
           <div class="column has-text-centered">
             <div class="publication-links">
+              <span class="link-block">
+                <a href="#demo" class="button is-normal is-rounded is-dark">Interactive demo</a>
+              </span>
               <!-- PDF Link. -->
               <span class="link-block">
                 <a href="./static/videos/Master_Thesis.pdf" class="external-link button is-normal is-rounded is-dark">
@@ -148,6 +152,38 @@
 </section>
 
 
+
+<section class="section" id="demo" aria-labelledby="demo-title">
+  <div class="container is-max-desktop">
+    <h2 id="demo-title" class="title is-3 has-text-centered">Interactive demo</h2>
+    <div class="mesh-demo">
+      <div class="demo-stage">
+        <canvas id="demo-canvas" tabindex="0" aria-label="Interactive LEGO reconstruction. Drag or use the arrow keys to orbit."></canvas>
+        <p id="demo-status" role="status">Loading the LEGO reconstruction…</p>
+        <noscript><p class="demo-noscript">Enable JavaScript to explore the mesh, or <a href="#results">view the rendered results</a>.</p></noscript>
+      </div>
+      <fieldset class="demo-controls" disabled>
+        <legend class="is-sr-only">LEGO demo controls</legend>
+        <div class="demo-deformation">
+          <label for="demo-pose">Deformation <output id="demo-percent" for="demo-pose">0%</output></label>
+          <input id="demo-pose" type="range" min="0" max="100" value="0">
+        </div>
+        <label class="demo-view">View
+          <select id="demo-mode">
+            <option value="mesh">Reconstructed mesh</option>
+            <option value="splats">Face-bound splats</option>
+          </select>
+        </label>
+        <button id="demo-reset" type="button">Reset view</button>
+      </fieldset>
+    </div>
+    <p class="demo-caption">Drag or use the arrow keys to orbit. Move the slider between the original and edited LEGO meshes.
+      The splat preview places one Gaussian on each simplified mesh face. See <a href="#results">Results</a> for the trained model’s renderings.
+      <a href="https://github.com/jiwonhaha/GaussCraft/blob/72b24e52ea02dc766e2d85d529ac522f78029f39/scene/mesh_gaussian_model.py">Binding code</a> ·
+      <a href="https://drive.google.com/drive/folders/1-_z_Ojb2abcQAQVpitrGvGyLjbctUfvI">Source meshes</a>
+    </p>
+  </div>
+</section>
 
 <section class="section">
   <div class="container is-max-desktop">
@@ -229,7 +265,7 @@
   </div>
   <section class="hero teaser" style="margin-top: 100px;">
     <div class="container is-max-desktop has-text-centered">
-      <h2 class="title is-3">Results</h2>
+      <h2 class="title is-3" id="results">Results</h2>
       <div class="hero-body videos-container">
         <div class="video-wrapper">
           <video id="teaser1" autoplay muted loop playsinline width="100%" height="auto">
