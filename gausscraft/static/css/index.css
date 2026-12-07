@@ -1,3 +1,10 @@
+/* Match the background rendered by the turntable videos. */
+html,
+.navbar,
+.footer {
+  background-color: #fcfffc;
+}
+
 body {
   font-family: 'Noto Sans', sans-serif;
 }
