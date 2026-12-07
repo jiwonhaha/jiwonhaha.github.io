@@ -1,8 +1,20 @@
-# GitHub Pages demo
+# LEGO Edit Demo
 
 In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, and save. After pushing the editor and its assets, open `gausscraft/studio/` under the site's URL. Choose **Open LEGO scene** to edit the bundled reconstruction and download the edited mesh or Gaussians. The scene and its Three.js 0.180.0 modules are served as static files.
 
 To accept new photos from visitors, the site would need a separate HTTPS reconstruction service on a Mac that supports RealityKit Object Capture. The included server accepts local requests only.
+
+## LEGO texture refinement
+
+The published texture was refined using 80 of the 100 LEGO photographs. Ten additional views selected epoch 60 of 80. On the remaining ten views, the texture's RGB reprojection RMSE fell from 40.22 to 36.08 on a 0–255 scale. This measures color agreement at visible surface samples on the existing mesh. The mesh and camera poses come from the original 100-view reconstruction. The demo's Gaussian colors were then refitted using the refined texture and all 100 views.
+
+With the Python dependencies below installed, you can run additional epochs from the repository root. This writes a candidate atlas to the output path and reports its held-out error.
+
+```sh
+scene=gausscraft/studio/samples/lego-scene
+python3 gausscraft/local/refine_texture.py "$scene/model.obj" "$scene/model.mtl" \
+  gausscraft/studio/samples/lego /tmp/lego-texture.png --epochs 80
+```
 
 # Local photo reconstruction editor
 
