@@ -11,6 +11,7 @@ if (location.protocol === 'file:') {
   const source = find('source');
   const sample = find('use-sample');
   let busy = false;
+  let localReconstruction = false;
 
   function updateControls() {
     source.disabled = busy;
@@ -75,14 +76,22 @@ if (location.protocol === 'file:') {
     serviceHelp.hidden = true;
     progress.removeAttribute('value');
     try {
-      status.textContent = 'Connecting to the reconstruction service…';
-      if (!await serviceReady()) {
+      if (localReconstruction && !await serviceReady()) {
         serviceHelp.hidden = false;
         throw new Error('The local reconstruction service could not be reached. You can retry with the same selection.');
       }
       status.textContent = 'Preparing the editor…';
       const {loadScene, prepareEditor} = await import('./editor.js');
       prepareEditor();
+      if (!localReconstruction) {
+        status.textContent = 'Loading the LEGO scene…';
+        await loadScene('./samples/lego-scene/', {
+          obj: 'model.obj', mtl: 'model.mtl', gaussians: 'gaussians.bin.gz'
+        });
+        status.textContent = 'LEGO scene ready.';
+        find('editor').scrollIntoView({block: 'start'});
+        return;
+      }
       const response = await startJob(files);
       const job = await response.json();
       if (!response.ok) throw new Error(job.message);
@@ -110,5 +119,18 @@ if (location.protocol === 'file:') {
     }
   });
 
-  updateSelection();
+  async function initialize() {
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+      build.disabled = true;
+      localReconstruction = await serviceReady();
+    }
+    if (localReconstruction) {
+      source.hidden = false;
+      find('local-info').hidden = true;
+      find('sample-panel').textContent = '100 views of the LEGO bulldozer are included.';
+      build.textContent = 'Reconstruct scene';
+    }
+    updateSelection();
+  }
+  initialize();
 }

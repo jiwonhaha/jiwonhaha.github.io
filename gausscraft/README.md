@@ -1,9 +1,17 @@
+# GitHub Pages demo
+
+In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, and save. After pushing the editor and its assets, open `gausscraft/studio/` under the site's URL. Choose **Open LEGO scene** to edit the bundled reconstruction and download the edited mesh or Gaussians. The scene and its Three.js 0.180.0 modules are served as static files.
+
+To accept new photos from visitors, the site would need a separate HTTPS reconstruction service on a Mac that supports RealityKit Object Capture. The included server accepts local requests only.
+
 # Local photo reconstruction editor
 
-On a Mac that supports RealityKit Object Capture, install the browser library and start the local server from the repository root. The worker uses the Swift compiler from the Xcode Command Line Tools.
+To reconstruct new photos, run the following from the repository root on a Mac that supports RealityKit Object Capture. The worker uses the Swift compiler from the Xcode Command Line Tools.
 
 ```sh
-npm ci --prefix gausscraft/local
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install numpy opencv-python
 python3 gausscraft/local/server.py
 ```
 

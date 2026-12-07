@@ -176,8 +176,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    if not (HERE / "node_modules/three/build/three.module.js").exists():
-        parser.exit(1, f"Install the editor dependency first: npm ci --prefix {HERE}\n")
     with tempfile.TemporaryDirectory(prefix="gausscraft-") as storage:
         worker = Path(storage) / "reconstruct"
         subprocess.run(["swiftc", "-parse-as-library", HERE / "reconstruct.swift", "-o", worker], check=True)

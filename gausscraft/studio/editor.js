@@ -64,7 +64,7 @@ function disposeModel(group) {
 }
 
 export async function loadScene(base, files) {
-  const [group, library, buffer] = await Promise.all([
+  const [group, library, data] = await Promise.all([
     new OBJLoader().setPath(base).loadAsync(files.obj),
     new MTLLoader().setPath(base).loadAsync(files.mtl),
     new THREE.FileLoader().setPath(base).setResponseType('arraybuffer').loadAsync(files.gaussians)
@@ -86,6 +86,12 @@ export async function loadScene(base, files) {
     };
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(replace) : replace(mesh.material);
   });
+  // Some static hosts decode .gz responses using Content-Encoding.
+  let buffer = data;
+  if (files.gaussians.endsWith('.gz') && new Uint8Array(data)[0] === 0x1f) {
+    const unpacked = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+    buffer = await new Response(unpacked).arrayBuffer();
+  }
   const fitted = new FaceGaussians(buffer, renderer.capabilities.maxTextureSize);
   fitted.bindPose(group);
   if (model) {
