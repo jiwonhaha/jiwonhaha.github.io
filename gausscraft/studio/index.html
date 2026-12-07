@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Photo reconstruction editor · GaussCraft</title>
+  <link rel="icon" href="../static/images/favicon.svg">
+  <link rel="stylesheet" href="./studio.css">
+  <script type="importmap">
+    {"imports":{"three":"../local/node_modules/three/build/three.module.js","three/addons/":"../local/node_modules/three/examples/jsm/"}}
+  </script>
+  <script defer src="./studio.js?v=5"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="../">← GaussCraft</a></nav>
+    <h1>Photo reconstruction editor</h1>
+    <p class="intro">Reconstruct a scene from photos, deform its mesh, and view the Gaussians attached to the edited surface.</p>
+    <form id="upload">
+      <h2>Reconstruction images</h2>
+      <div id="upload-panel">
+        <label for="photos"><strong>Use your own photos</strong></label>
+        <p id="guidance">Choose 3–200 overlapping photos of one stationary subject. For best results, use 30–80 sharp photos from different angles.</p>
+        <input id="photos" type="file" accept=".jpg,.jpeg,.png,.heic,.heif" multiple required aria-describedby="guidance limits">
+        <p class="muted" id="limits">JPEG, PNG or HEIC · Up to 512 MB · Processed on this Mac</p>
+      </div>
+      <button id="build" class="primary" type="submit">Reconstruct scene</button>
+      <progress id="progress" max="100" hidden></progress>
+    </form>
+    <p id="status" role="status"></p>
+    <p id="service-help" hidden>Start the local server with <code>python3 gausscraft/local/server.py</code> and <a href="http://127.0.0.1:8000/gausscraft/studio/">open the local editor</a>.</p>
+    <section id="editor" hidden aria-labelledby="scene-heading">
+      <header>
+        <h2 id="scene-heading">Your scene</h2>
+        <div class="scene-actions">
+          <button id="preview" class="primary" type="button">View Gaussian reconstruction</button>
+          <button id="resume" type="button" hidden>Edit mesh</button>
+          <button id="save-gaussians" type="button" hidden>Download Gaussian PLY</button>
+          <button id="save" type="button">Download mesh GLB</button>
+        </div>
+      </header>
+      <canvas id="viewport" tabindex="0" aria-label="Textured 3D scene editor"></canvas>
+      <div class="tools" id="edit-tools">
+        <fieldset><legend>Tool</legend>
+          <label><input type="radio" name="tool" value="orbit" checked> Orbit</label>
+          <label><input type="radio" name="tool" value="deform"> Deform</label>
+        </fieldset>
+        <label>Brush radius <input id="radius" type="range" min="2" max="60" value="18"> <output id="radius-value">18%</output></label>
+        <label><input type="checkbox" id="show-mesh" checked> Show control mesh</label>
+        <button id="undo" disabled>Undo stroke</button>
+      </div>
+      <div class="tools" id="compare" hidden>
+        <label><input id="show-original" type="checkbox"> Show original for comparison</label>
+        <label><input id="inspect-splats" type="checkbox"> Inspect individual Gaussians</label>
+      </div>
+      <p id="help">Drag to orbit. Scroll or pinch to zoom. Select Deform to grab and move a patch of the surface.</p>
+    </section>
+    <noscript>Enable JavaScript to upload photos and edit the scene.</noscript>
+  </main>
+</body></html>

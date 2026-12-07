@@ -1,0 +1,95 @@
+if (location.protocol === 'file:') {
+  location.replace('http://127.0.0.1:8000/gausscraft/studio/');
+} else {
+  const find = id => document.getElementById(id);
+  const photos = find('photos');
+  const build = find('build');
+  const status = find('status');
+  const progress = find('progress');
+  const api = '/api/scenes';
+  const serviceHelp = find('service-help');
+  let busy = false;
+
+  function updateSelection() {
+    const files = [...photos.files];
+    let message = '';
+    if (files.length && (files.length < 3 || files.length > 200)) message = 'Choose between 3 and 200 photos.';
+    else if (files.some(f => !/\.(jpe?g|png|heic|heif)$/i.test(f.name))) message = 'Choose JPEG, PNG or HEIC images.';
+    else if (files.reduce((sum, f) => sum + f.size, 0) + 32772 > 512 * 1024 ** 2) message = 'Choose up to 512 MB of photos.';
+    photos.setCustomValidity(message);
+    build.disabled = busy || !photos.validity.valid;
+    status.textContent = message || (files.length ? files.length + ' photos selected.' : '');
+    serviceHelp.hidden = true;
+  }
+  photos.addEventListener('change', updateSelection);
+
+  function setBusy(value) {
+    busy = value;
+    photos.disabled = value;
+    build.disabled = value || !photos.validity.valid;
+    progress.hidden = !value;
+  }
+
+  async function serviceReady() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(api, {cache: 'no-store', signal: controller.signal});
+      return response.ok && (await response.json()).available === true;
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  find('upload').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || !photos.reportValidity()) return;
+    const files = [...photos.files];
+    setBusy(true);
+    serviceHelp.hidden = true;
+    progress.removeAttribute('value');
+    try {
+      status.textContent = 'Connecting to the reconstruction service…';
+      if (!await serviceReady()) {
+        serviceHelp.hidden = false;
+        throw new Error('The local reconstruction service could not be reached. You can retry with the same selection.');
+      }
+      status.textContent = 'Preparing the editor…';
+      const {loadScene, prepareEditor} = await import('./editor.js');
+      prepareEditor();
+      const table = new TextEncoder().encode(JSON.stringify(files.map(file => ({
+        ext: file.name.split('.').pop().toLowerCase(), size: file.size
+      }))));
+      const length = new DataView(new ArrayBuffer(4));
+      length.setUint32(0, table.byteLength);
+      status.textContent = 'Uploading photos to this Mac…';
+      const response = await fetch(api, {method: 'POST', body: new Blob([length, table, ...files], {type: 'application/octet-stream'})});
+      const job = await response.json();
+      if (!response.ok) throw new Error(job.message);
+      const url = api + '/' + job.id;
+      for (;;) {
+        const poll = await fetch(url, {cache: 'no-store'});
+        const result = await poll.json();
+        if (!poll.ok || result.phase === 'failed') throw new Error(result.message);
+        if (result.phase === 'ready') {
+          status.textContent = 'Loading the mesh and bound Gaussians…';
+          await loadScene(url + '/', result);
+          status.textContent = 'Reconstruction ready.';
+          find('editor').scrollIntoView({block: 'start'});
+          break;
+        }
+        progress.value = result.percent;
+        status.textContent = (result.phase === 'fitting' ? 'Fitting face-bound Gaussians' : 'Reconstructing from ' + files.length + ' views') + ' · ' + result.percent + '%';
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+    } catch (error) {
+      status.textContent = error.message || 'Reconstruction failed. Try again with more overlapping photos.';
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  updateSelection();
+}

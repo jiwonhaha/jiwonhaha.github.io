@@ -1,3 +1,18 @@
+# Local photo reconstruction editor
+
+On a Mac that supports RealityKit Object Capture, install the browser library and start the local server from the repository root. The worker uses the Swift compiler from the Xcode Command Line Tools.
+
+```sh
+npm ci --prefix gausscraft/local
+python3 gausscraft/local/server.py
+```
+
+Open <http://127.0.0.1:8000/gausscraft/studio/>, choose overlapping photos of your subject, and click **Reconstruct scene**.
+
+The local editor opens the Gaussian reconstruction first. As you orbit, it blends visible samples from nearby registered photographs. Areas without a nearby observation use the fitted Gaussian color. When camera poses are unavailable, the editor samples the recovered texture.
+
+Choose **Edit mesh** to see the shaded control surface and drag it with **Deform**. **View Gaussian reconstruction** shows how the edit affects the rendered object. **Show original for comparison** keeps the camera in place while switching poses. **Download mesh GLB** saves the edited geometry and texture. **Download Gaussian PLY** saves the bound splats with their fitted first-order spherical harmonics. The additional per-camera color samples are used in the local preview.
+
 # Nerfies
 
 This is the repository that contains source code for the [Nerfies website](https://nerfies.github.io).
