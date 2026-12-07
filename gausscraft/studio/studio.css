@@ -25,6 +25,8 @@ header { justify-content: space-between; margin-bottom: 12px; }
 .tools { gap: 12px 24px; margin-top: 16px; }
 fieldset { margin: 0; padding: 0; border: 0; }
 legend { font-size: .8rem; color: #506267; }
+#source legend { font-size: 1.15rem; font-weight: bold; color: inherit; padding: 0; margin-bottom: 6px; }
+#upload-panel { margin-top: 12px; }
 input { accent-color: #185c63; }
 input[type="range"] { vertical-align: middle; max-width: 100px; }
 #help { margin: 12px 0 0; color: #506267; }

@@ -8,26 +8,50 @@ if (location.protocol === 'file:') {
   const progress = find('progress');
   const api = '/api/scenes';
   const serviceHelp = find('service-help');
+  const source = find('source');
+  const sample = find('use-sample');
   let busy = false;
 
+  function updateControls() {
+    source.disabled = busy;
+    photos.disabled = busy || sample.checked;
+    build.disabled = busy || (!sample.checked && !photos.validity.valid);
+    find('sample-panel').hidden = !sample.checked;
+    find('upload-panel').hidden = sample.checked;
+  }
+
   function updateSelection() {
-    const files = [...photos.files];
+    const files = sample.checked ? [] : [...photos.files];
     let message = '';
     if (files.length && (files.length < 3 || files.length > 200)) message = 'Choose between 3 and 200 photos.';
     else if (files.some(f => !/\.(jpe?g|png|heic|heif)$/i.test(f.name))) message = 'Choose JPEG, PNG or HEIC images.';
     else if (files.reduce((sum, f) => sum + f.size, 0) + 32772 > 512 * 1024 ** 2) message = 'Choose up to 512 MB of photos.';
     photos.setCustomValidity(message);
-    build.disabled = busy || !photos.validity.valid;
+    updateControls();
     status.textContent = message || (files.length ? files.length + ' photos selected.' : '');
     serviceHelp.hidden = true;
   }
   photos.addEventListener('change', updateSelection);
+  source.addEventListener('change', updateSelection);
 
   function setBusy(value) {
     busy = value;
-    photos.disabled = value;
-    build.disabled = value || !photos.validity.valid;
+    updateControls();
     progress.hidden = !value;
+  }
+
+  async function startJob(files) {
+    if (sample.checked) {
+      status.textContent = 'Starting the LEGO bulldozer reconstruction…';
+      return fetch(api + '/lego', {method: 'POST'});
+    }
+    const table = new TextEncoder().encode(JSON.stringify(files.map(file => ({
+      ext: file.name.split('.').pop().toLowerCase(), size: file.size
+    }))));
+    const length = new DataView(new ArrayBuffer(4));
+    length.setUint32(0, table.byteLength);
+    status.textContent = 'Uploading photos to this Mac…';
+    return fetch(api, {method: 'POST', body: new Blob([length, table, ...files], {type: 'application/octet-stream'})});
   }
 
   async function serviceReady() {
@@ -59,13 +83,7 @@ if (location.protocol === 'file:') {
       status.textContent = 'Preparing the editor…';
       const {loadScene, prepareEditor} = await import('./editor.js');
       prepareEditor();
-      const table = new TextEncoder().encode(JSON.stringify(files.map(file => ({
-        ext: file.name.split('.').pop().toLowerCase(), size: file.size
-      }))));
-      const length = new DataView(new ArrayBuffer(4));
-      length.setUint32(0, table.byteLength);
-      status.textContent = 'Uploading photos to this Mac…';
-      const response = await fetch(api, {method: 'POST', body: new Blob([length, table, ...files], {type: 'application/octet-stream'})});
+      const response = await startJob(files);
       const job = await response.json();
       if (!response.ok) throw new Error(job.message);
       const url = api + '/' + job.id;
@@ -81,7 +99,8 @@ if (location.protocol === 'file:') {
           break;
         }
         progress.value = result.percent;
-        status.textContent = (result.phase === 'fitting' ? 'Fitting face-bound Gaussians' : 'Reconstructing from ' + files.length + ' views') + ' · ' + result.percent + '%';
+        const reconstructing = sample.checked ? 'Reconstructing the LEGO bulldozer' : 'Reconstructing from ' + files.length + ' views';
+        status.textContent = (result.phase === 'fitting' ? 'Fitting face-bound Gaussians' : reconstructing) + ' · ' + result.percent + '%';
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
     } catch (error) {

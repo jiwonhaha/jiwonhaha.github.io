@@ -7,7 +7,7 @@ npm ci --prefix gausscraft/local
 python3 gausscraft/local/server.py
 ```
 
-Open <http://127.0.0.1:8000/gausscraft/studio/>, choose overlapping photos of your subject, and click **Reconstruct scene**.
+Open <http://127.0.0.1:8000/gausscraft/studio/> and click **Reconstruct scene** to build the default LEGO bulldozer from 100 bundled views. To reconstruct your own subject, select **My photos** and choose overlapping photos.
 
 The local editor opens the Gaussian reconstruction first. As you orbit, it blends visible samples from nearby registered photographs. Areas without a nearby observation use the fitted Gaussian color. When camera poses are unavailable, the editor samples the recovered texture.
 

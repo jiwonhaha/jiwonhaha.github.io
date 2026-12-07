@@ -31,11 +31,11 @@ def publish(key, **state):
         jobs[key] = {**state, "updated": time.monotonic()}
 
 
-def reconstruct(key, folder, executable):
+def reconstruct(key, folder, executable, images):
     try:
         model = folder / "model"
         model.mkdir()
-        with subprocess.Popen([executable, folder / "images", model], stdout=subprocess.PIPE,
+        with subprocess.Popen([executable, images, model], stdout=subprocess.PIPE,
                               text=True) as worker:
             for line in worker.stdout:
                 if match := re.fullmatch(r"progress (\d+)\n", line):
@@ -49,7 +49,7 @@ def reconstruct(key, folder, executable):
         def fit_progress(done, total):
             publish(key, phase="fitting", percent=60 + 40 * done // max(total, 1))
         fit_progress(0, 1)
-        splats, views = fit(obj, material, folder / "images", fit_progress)
+        splats, views = fit(obj, material, images, fit_progress)
         publish(key, phase="ready", obj=obj.name, mtl=material.name, gaussians=splats, views=views)
     except Exception as error:
         publish(key, phase="failed", message=str(error) or "No mesh was recovered from these photos.")
@@ -102,19 +102,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        if self.path != API:
+        lego = self.path == API + "/lego"
+        if not lego and self.path != API:
             return self.reply(404, {"message": "Unknown endpoint."})
         hosts = {f"{host}:{self.server.server_port}" for host in ("localhost", "127.0.0.1")}
         host = self.headers.get("Host")
         if host not in hosts or self.headers.get("Origin", f"http://{host}") != f"http://{host}":
             return self.reply(403, {"message": "Open the editor on localhost."})
-        if self.headers.get("Content-Type") != "application/octet-stream":
+        if not lego and self.headers.get("Content-Type") != "application/octet-stream":
             return self.reply(415, {"message": "Expected a photo upload."})
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             length = 0
-        if not 4 < length <= LIMIT:
+        if lego and length != 0:
+            return self.reply(400, {"message": "The LEGO dataset is already on this Mac."})
+        if not lego and not 4 < length <= LIMIT:
             return self.reply(413, {"message": "Choose up to 512 MB of photos."})
         if not active.acquire(blocking=False):
             return self.reply(409, {"message": "A reconstruction is running. Try again when it finishes."})
@@ -128,9 +131,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             for k in expired:
                 shutil.rmtree(self.server.storage / k, ignore_errors=True)
             folder.mkdir()
-            receive_photos(self.rfile, length, folder / "images")
+            if lego:
+                images = SITE / "gausscraft/studio/samples/lego"
+            else:
+                images = folder / "images"
+                receive_photos(self.rfile, length, images)
             publish(key, phase="working", percent=0)
-            threading.Thread(target=reconstruct, args=(key, folder, self.server.worker), daemon=True).start()
+            threading.Thread(target=reconstruct, args=(key, folder, self.server.worker, images), daemon=True).start()
         except (OSError, ValueError, TypeError) as error:
             active.release()
             shutil.rmtree(folder, ignore_errors=True)

@@ -9,7 +9,7 @@
   <script type="importmap">
     {"imports":{"three":"../local/node_modules/three/build/three.module.js","three/addons/":"../local/node_modules/three/examples/jsm/"}}
   </script>
-  <script defer src="./studio.js?v=5"></script>
+  <script defer src="./studio.js?v=6"></script>
 </head>
 <body>
   <main>
@@ -17,11 +17,16 @@
     <h1>Photo reconstruction editor</h1>
     <p class="intro">Reconstruct a scene from photos, deform its mesh, and view the Gaussians attached to the edited surface.</p>
     <form id="upload">
-      <h2>Reconstruction images</h2>
-      <div id="upload-panel">
-        <label for="photos"><strong>Use your own photos</strong></label>
+      <fieldset id="source">
+        <legend>Reconstruction images</legend>
+        <label><input type="radio" id="use-sample" name="source" value="sample" checked> LEGO bulldozer</label>
+        <label><input type="radio" name="source" value="upload"> My photos</label>
+      </fieldset>
+      <p id="sample-panel" class="muted">100 views of the LEGO bulldozer are included.</p>
+      <div id="upload-panel" hidden>
+        <label for="photos"><strong>Choose photos</strong></label>
         <p id="guidance">Choose 3–200 overlapping photos of one stationary subject. For best results, use 30–80 sharp photos from different angles.</p>
-        <input id="photos" type="file" accept=".jpg,.jpeg,.png,.heic,.heif" multiple required aria-describedby="guidance limits">
+        <input id="photos" type="file" accept=".jpg,.jpeg,.png,.heic,.heif" multiple required disabled aria-describedby="guidance limits">
         <p class="muted" id="limits">JPEG, PNG or HEIC · Up to 512 MB · Processed on this Mac</p>
       </div>
       <button id="build" class="primary" type="submit">Reconstruct scene</button>
