@@ -12,10 +12,10 @@ if (location.protocol === 'file:') {
   const form = find('upload');
   const samples = {
     banana: {
-      name: 'Banana', description: 'Explore the textured banana mesh and its face-bound Gaussians.',
-      views: 95, openingDirection: [-.33, .2, .94]
+      name: 'Banana', description: 'Explore a 3D scene built from images of a banana.',
+      openingDirection: [-.33, .2, .94]
     },
-    lego: {name: 'LEGO', description: 'Explore the LEGO bulldozer reconstructed from 400 views.', views: 400}
+    lego: {name: 'LEGO', description: 'Explore a 3D reconstruction of the LEGO bulldozer.'}
   };
   let busy = false;
   let localReconstruction = false;
@@ -28,8 +28,7 @@ if (location.protocol === 'file:') {
     find('sample-panel').hidden = !sample;
     find('upload-panel').hidden = !!sample;
     if (sample) {
-      find('sample-panel').textContent = localReconstruction
-        ? sample.views + ' views are included for reconstruction.' : sample.description;
+      find('sample-panel').textContent = sample.description;
     }
     build.textContent = localReconstruction ? 'Reconstruct scene' : 'Open ' + sample.name + ' scene';
   }

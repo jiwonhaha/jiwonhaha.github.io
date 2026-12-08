@@ -240,7 +240,7 @@ function updateControls() {
   controls.enabled = previewing || document.querySelector('[name="tool"]:checked').value === 'orbit';
   canvas.style.cursor = controls.enabled ? 'grab' : 'crosshair';
   if (previewing) {
-    const source = gaussians.views ? 'Appearance fitted from ' + gaussians.views + ' camera views.' :
+    const source = gaussians.views ? 'Appearance fitted from multiple camera views.' :
       'Appearance sampled from the photo texture because registered camera views were unavailable.';
     find('help').textContent = gaussians.count.toLocaleString() + ' face-bound Gaussians. ' + source + ' Drag to orbit.';
   } else {
