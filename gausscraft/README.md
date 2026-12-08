@@ -1,12 +1,16 @@
-# LEGO Edit Demo
+# Banana and LEGO Edit Demo
 
-In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, and save. After pushing the editor and its assets, open `gausscraft/studio/` under the site's URL. Choose **Open LEGO scene** to edit the bundled reconstruction and download the edited mesh or Gaussians. The scene and its Three.js 0.180.0 modules are served as static files.
+In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, and save. After pushing the editor and its assets, open `gausscraft/studio/` under the site's URL. Open the default **Banana** sample or select **LEGO bulldozer** to edit its mesh or download its Gaussians. Both scenes and their Three.js 0.180.0 modules are served as static files.
+
+The bundled Banana scene uses the textured mesh from the thesis dataset's `BannaBread` folder. Its Gaussian colors are sampled from the baked texture. The 95 source views from `new_banana` are included for local reconstruction.
 
 To accept new photos from visitors, the site would need a separate HTTPS reconstruction service on a Mac that supports RealityKit Object Capture. The included server accepts local requests only.
 
 ## LEGO texture refinement
 
-The published texture was refined using 80 of the 100 LEGO photographs. Ten additional views selected epoch 60 of 80. On the remaining ten views, the texture's RGB reprojection RMSE fell from 40.22 to 36.08 on a 0–255 scale. This measures color agreement at visible surface samples on the existing mesh. The mesh and camera poses come from the original 100-view reconstruction. The demo's Gaussian colors were then refitted using the refined texture and all 100 views.
+The LEGO demo uses all 400 RGB views in the NeRF Synthetic LEGO dataset. In `studio/samples/lego/`, views 1–100 come from `train`, 101–200 from `val`, and 201–400 from `test`, in each camera manifest's frame order. The JPEGs retain the original 800 × 800 resolution and composite transparency over white. Only the packaged scene assets are downloaded when a visitor opens LEGO.
+
+Object Capture registered all 400 views for the mesh. Texture refinement used a separate split of those views. It fitted the texture on 320 views and used 40 to select epoch 79 of 80. On the remaining 40 views, RGB reprojection RMSE at visible surface samples fell from 36.66 to 29.39 on a 0–255 scale. The final Gaussian appearance fit used all 400 views.
 
 With the Python dependencies below installed, you can run additional epochs from the repository root. This writes a candidate atlas to the output path and reports its held-out error.
 
@@ -27,7 +31,7 @@ python3 -m pip install numpy opencv-python
 python3 gausscraft/local/server.py
 ```
 
-Open <http://127.0.0.1:8000/gausscraft/studio/> and click **Reconstruct scene** to build the default LEGO bulldozer from 100 bundled views. To reconstruct your own subject, select **My photos** and choose overlapping photos.
+Open <http://127.0.0.1:8000/gausscraft/studio/>, choose **Banana** (95 views) or **LEGO bulldozer** (400 views), and click **Reconstruct scene**. To reconstruct your own subject, select **My photos** and choose overlapping photos.
 
 The local editor opens the Gaussian reconstruction first. As you orbit, it blends visible samples from nearby registered photographs. Areas without a nearby observation use the fitted Gaussian color. When camera poses are unavailable, the editor samples the recovered texture.
 

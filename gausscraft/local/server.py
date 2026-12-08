@@ -21,6 +21,10 @@ SITE = HERE.parent.parent
 LIMIT = 512 * 1024**2
 EXTENSIONS = {"jpg", "jpeg", "png", "heic", "heif"}
 API = "/api/scenes"
+SAMPLE_IMAGES = {
+    API + "/" + name: HERE.parent / "studio" / "samples" / name
+    for name in ("lego", "banana")
+}
 active = threading.BoundedSemaphore(1)
 lock = threading.Lock()
 jobs = {}
@@ -102,22 +106,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        lego = self.path == API + "/lego"
-        if not lego and self.path != API:
+        sample = SAMPLE_IMAGES.get(self.path)
+        if sample is None and self.path != API:
             return self.reply(404, {"message": "Unknown endpoint."})
         hosts = {f"{host}:{self.server.server_port}" for host in ("localhost", "127.0.0.1")}
         host = self.headers.get("Host")
         if host not in hosts or self.headers.get("Origin", f"http://{host}") != f"http://{host}":
             return self.reply(403, {"message": "Open the editor on localhost."})
-        if not lego and self.headers.get("Content-Type") != "application/octet-stream":
+        if sample is None and self.headers.get("Content-Type") != "application/octet-stream":
             return self.reply(415, {"message": "Expected a photo upload."})
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             length = 0
-        if lego and length != 0:
-            return self.reply(400, {"message": "The LEGO dataset is already on this Mac."})
-        if not lego and not 4 < length <= LIMIT:
+        if sample is not None and length != 0:
+            return self.reply(400, {"message": "The sample photos are already on this Mac."})
+        if sample is None and not 4 < length <= LIMIT:
             return self.reply(413, {"message": "Choose up to 512 MB of photos."})
         if not active.acquire(blocking=False):
             return self.reply(409, {"message": "A reconstruction is running. Try again when it finishes."})
@@ -131,8 +135,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             for k in expired:
                 shutil.rmtree(self.server.storage / k, ignore_errors=True)
             folder.mkdir()
-            if lego:
-                images = SITE / "gausscraft/studio/samples/lego"
+            if sample is not None:
+                images = sample
             else:
                 images = folder / "images"
                 receive_photos(self.rfile, length, images)

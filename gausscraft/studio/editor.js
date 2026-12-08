@@ -63,7 +63,7 @@ function disposeModel(group) {
   }
 }
 
-export async function loadScene(base, files) {
+export async function loadScene(base, files, openingDirection = [.8, .45, 1]) {
   const [group, library, data] = await Promise.all([
     new OBJLoader().setPath(base).loadAsync(files.obj),
     new MTLLoader().setPath(base).loadAsync(files.mtl),
@@ -118,7 +118,7 @@ export async function loadScene(base, files) {
   extent = sphere.radius * 2;
   resize();
   const fov = THREE.MathUtils.degToRad(camera.fov);
-  const toward = gaussians.captures[0]?.direction || new THREE.Vector3(.8, .45, 1).normalize();
+  const toward = gaussians.captures[0]?.direction || new THREE.Vector3(...openingDirection).normalize();
   camera.up.set(0, 1, 0);
   if (Math.abs(toward.y) > .99) camera.up.set(0, 0, 1);
   const right = new THREE.Vector3().crossVectors(camera.up, toward).normalize();

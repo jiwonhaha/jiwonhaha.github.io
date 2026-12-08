@@ -9,20 +9,33 @@ if (location.protocol === 'file:') {
   const api = '/api/scenes';
   const serviceHelp = find('service-help');
   const source = find('source');
-  const sample = find('use-sample');
+  const form = find('upload');
+  const samples = {
+    banana: {
+      name: 'Banana', description: 'Explore the textured banana mesh and its face-bound Gaussians.',
+      views: 95, openingDirection: [-.33, .2, .94]
+    },
+    lego: {name: 'LEGO', description: 'Explore the LEGO bulldozer reconstructed from 400 views.', views: 400}
+  };
   let busy = false;
   let localReconstruction = false;
 
   function updateControls() {
+    const sample = samples[form.elements.scene.value];
     source.disabled = busy;
-    photos.disabled = busy || sample.checked;
-    build.disabled = busy || (!sample.checked && !photos.validity.valid);
-    find('sample-panel').hidden = !sample.checked;
-    find('upload-panel').hidden = sample.checked;
+    photos.disabled = busy || !!sample;
+    build.disabled = busy || (!sample && !photos.validity.valid);
+    find('sample-panel').hidden = !sample;
+    find('upload-panel').hidden = !!sample;
+    if (sample) {
+      find('sample-panel').textContent = localReconstruction
+        ? sample.views + ' views are included for reconstruction.' : sample.description;
+    }
+    build.textContent = localReconstruction ? 'Reconstruct scene' : 'Open ' + sample.name + ' scene';
   }
 
   function updateSelection() {
-    const files = sample.checked ? [] : [...photos.files];
+    const files = form.elements.scene.value === 'upload' ? [...photos.files] : [];
     let message = '';
     if (files.length && (files.length < 3 || files.length > 200)) message = 'Choose between 3 and 200 photos.';
     else if (files.some(f => !/\.(jpe?g|png|heic|heif)$/i.test(f.name))) message = 'Choose JPEG, PNG or HEIC images.';
@@ -41,10 +54,10 @@ if (location.protocol === 'file:') {
     progress.hidden = !value;
   }
 
-  async function startJob(files) {
-    if (sample.checked) {
-      status.textContent = 'Starting the LEGO bulldozer reconstruction…';
-      return fetch(api + '/lego', {method: 'POST'});
+  async function startJob(files, key) {
+    if (samples[key]) {
+      status.textContent = 'Starting the ' + samples[key].name + ' reconstruction…';
+      return fetch(api + '/' + key, {method: 'POST'});
     }
     const table = new TextEncoder().encode(JSON.stringify(files.map(file => ({
       ext: file.name.split('.').pop().toLowerCase(), size: file.size
@@ -68,10 +81,12 @@ if (location.protocol === 'file:') {
     }
   }
 
-  find('upload').addEventListener('submit', async event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !photos.reportValidity()) return;
     const files = [...photos.files];
+    const key = form.elements.scene.value;
+    const sample = samples[key];
     setBusy(true);
     serviceHelp.hidden = true;
     progress.removeAttribute('value');
@@ -84,15 +99,15 @@ if (location.protocol === 'file:') {
       const {loadScene, prepareEditor} = await import('./editor.js');
       prepareEditor();
       if (!localReconstruction) {
-        status.textContent = 'Loading the LEGO scene…';
-        await loadScene('./samples/lego-scene/', {
+        status.textContent = 'Loading the ' + sample.name + ' scene…';
+        await loadScene('./samples/' + key + '-scene/', {
           obj: 'model.obj', mtl: 'model.mtl', gaussians: 'gaussians.bin.gz'
-        });
-        status.textContent = 'LEGO scene ready.';
+        }, sample.openingDirection);
+        status.textContent = sample.name + ' scene ready.';
         find('editor').scrollIntoView({block: 'start'});
         return;
       }
-      const response = await startJob(files);
+      const response = await startJob(files, key);
       const job = await response.json();
       if (!response.ok) throw new Error(job.message);
       const url = api + '/' + job.id;
@@ -108,7 +123,7 @@ if (location.protocol === 'file:') {
           break;
         }
         progress.value = result.percent;
-        const reconstructing = sample.checked ? 'Reconstructing the LEGO bulldozer' : 'Reconstructing from ' + files.length + ' views';
+        const reconstructing = sample ? 'Reconstructing the ' + sample.name + ' scene' : 'Reconstructing from ' + files.length + ' views';
         status.textContent = (result.phase === 'fitting' ? 'Fitting face-bound Gaussians' : reconstructing) + ' · ' + result.percent + '%';
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
@@ -121,14 +136,16 @@ if (location.protocol === 'file:') {
 
   async function initialize() {
     if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+      source.disabled = true;
       build.disabled = true;
       localReconstruction = await serviceReady();
     }
     if (localReconstruction) {
-      source.hidden = false;
+      find('upload-option').hidden = false;
+      form.querySelector('[value="upload"]').disabled = false;
       find('local-info').hidden = true;
-      find('sample-panel').textContent = '100 views of the LEGO bulldozer are included.';
-      build.textContent = 'Reconstruct scene';
+    } else if (!samples[form.elements.scene.value]) {
+      find('use-sample').checked = true;
     }
     updateSelection();
   }
