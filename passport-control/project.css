@@ -1,0 +1,8 @@
+.project-header { padding-top: clamp(30px, 5vw, 62px); }
+.home-mark { display: inline-flex; margin-bottom: 14px; border-radius: 8px; }
+.home-mark img { display: block; }
+.credit { margin: 0 0 19px; font-size: .94rem; }
+.lobby { max-width: 555px; margin-inline: auto; }
+.try-demo { text-align: center; }
+.demo-link { display: inline-block; margin-top: 8px; padding: 9px 20px; border-radius: 999px; background: #363636; color: white; text-decoration: none; }
+.demo-link:hover { background: #171717; }

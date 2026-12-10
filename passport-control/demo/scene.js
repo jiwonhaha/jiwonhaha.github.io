@@ -1,0 +1,214 @@
+import * as THREE from 'three';
+import {OBJLoader} from '../../gausscraft/studio/vendor/three/examples/jsm/loaders/OBJLoader.js';
+
+const $ = id => document.getElementById(id);
+const materials = {
+  'Material.001': '#394452', DefaultMaterial: '#b9d2db', 'Material.006': '#a4b8c2',
+  'Material.002': '#354454', 'Material.003': '#b8a38d', 'Material.004': '#a9e1e1',
+  'Material.005': '#626f77', 'Material.010': '#77aa68', 'Material.011': '#b65f5c'
+};
+
+export async function createAirport(act) {
+  const airport = await new OBJLoader().loadAsync('assets/airport.obj');
+  const renderer = new THREE.WebGLRenderer({antialias: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.xr.enabled = true;
+  const world = new THREE.Scene();
+  world.background = new THREE.Color('#d0e1e8');
+  world.add(new THREE.HemisphereLight(0xffffff, 0xb3bac6, 1.9));
+  const sun = new THREE.DirectionalLight(0xfff5df, 1.9);
+  sun.position.set(4, 8, -1);
+  world.add(sun);
+
+  const loader = new THREE.TextureLoader();
+  const posters = ['Material', 'Material.007', 'Material.008', 'Material.009'];
+  const surface = color => new THREE.MeshStandardMaterial({color, roughness: .75});
+  airport.traverse(obj => {
+    if (!obj.isMesh) return;
+    const name = obj.material.name;
+    const material = surface(materials[name] || '#ffffff');
+    const poster = posters.indexOf(name);
+    if (poster >= 0) {
+      material.map = loader.load('assets/poster-' + (poster + 1) + '.jpg');
+      material.map.colorSpace = THREE.SRGBColorSpace;
+    }
+    if (name === 'Material.004') {
+      material.transparent = true;
+      material.opacity = .19;
+      material.depthWrite = false;
+    }
+    obj.material = material;
+  });
+  world.add(airport);
+  function mesh(geometry, material, x, y, z) {
+    const obj = new THREE.Mesh(geometry, material);
+    obj.position.set(x,y,z);
+    world.add(obj);
+    return obj;
+  }
+  const box = (w, h, d, color, x, y, z) => mesh(new THREE.BoxGeometry(w,h,d), surface(color), x,y,z);
+  box(23.8,.09,21.6,'#d5d9dc',-.6,3.24,4.2);
+  for (const z of [1.8,5.5,9.2]) for (const x of [-7,0,7]) {
+    mesh(new THREE.BoxGeometry(1.6,.025,.28), new THREE.MeshBasicMaterial({color:'#fffbeb'}), x,3.17,z);
+  }
+  for (const z of [2.3,4.7,6.8]) {
+    for (let x=-8; x<=4; x+=3) {
+      mesh(new THREE.CylinderGeometry(.05,.06,.86,12),surface('#697785'),x,.62,z);
+      mesh(new THREE.CylinderGeometry(.20,.22,.05,16),surface('#65717d'),x,.21,z);
+      if (x<4) box(3,.09,.02,'#293949',x+1.5,.94,z);
+    }
+  }
+
+  function label(text, width, x, y, z) {
+    const c = document.createElement('canvas');
+    c.width=768; c.height=100;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#203a53'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle='white'; ctx.font='600 46px Arial'; ctx.textAlign='center';
+    ctx.fillText(text,c.width/2,66);
+    const texture=new THREE.CanvasTexture(c);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    const sign=mesh(new THREE.PlaneGeometry(width,width*100/768),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}),x,y,z);
+    return sign;
+  }
+  const apron = loader.load('assets/apron.jpg');
+  apron.colorSpace = THREE.SRGBColorSpace;
+  const windowMaterial = new THREE.MeshBasicMaterial({map: apron});
+  mesh(new THREE.PlaneGeometry(16, 2.55), windowMaterial, -2.4, 1.72, -.13);
+  mesh(new THREE.PlaneGeometry(12, 2.6), windowMaterial, 10.87, 1.72, 1.9).rotation.y = -Math.PI / 2;
+  label('ARRIVALS   /   PASSPORT CONTROL',5,6.8,2.78,.02);
+  for (const [x, text] of [[7.1,'01   INSPECTOR'],[-.5,'02   SUPERVISOR'],[-8.15,'03   CLOSED']]) {
+    label(text,2.6,x,2.91,7.40).rotation.y=Math.PI;
+  }
+  box(2.8,.13,1.2,'#aa9780',7.05,.95,8.27);
+  box(.42,.06,.34,'#283e48',7.76,1.05,8.75);
+  const passport=box(.16,.025,.225,'#812f47',7.92,1.065,8.60);
+  const band=box(.095,.002,.012,'#e1c585',7.92,1.079,8.64);
+  const skin=surface('#ae8065');
+  const visitor=mesh(new THREE.CapsuleGeometry(.18,.51,5,12),surface('#4b7993'),6.03,1.16,7.26);
+  mesh(new THREE.SphereGeometry(.145,24,16),skin,6.03,1.69,7.26);
+
+  const panel=document.createElement('canvas');
+  panel.width=960; panel.height=720;
+  const ctx=panel.getContext('2d');
+  const screenMap=new THREE.CanvasTexture(panel);
+  screenMap.colorSpace=THREE.SRGBColorSpace;
+  screenMap.minFilter=THREE.LinearFilter;
+  const px=7.28, py=1.565, pz=8.49;
+  box(1.44,1.085,.045,'#293945',px,py,pz-.028);
+  box(.17,.31,.12,'#53616a',px,1.065,pz-.10);
+  const screen=mesh(new THREE.PlaneGeometry(1.40,1.05),new THREE.MeshBasicMaterial({map:screenMap}),px,py,pz);
+  let hitZones=[], current;
+  function wrapped(text, x, y, width, step) {
+    let line='';
+    for (const word of text.split(' ')) {
+      const next=line ? line+' '+word : word;
+      if (line && ctx.measureText(next).width>width) {
+        ctx.fillText(line,x,y); line=word; y+=step;
+      } else line=next;
+    }
+    ctx.fillText(line,x,y);
+    return y+step;
+  }
+
+  function update(view) {
+    current=view;
+    ctx.fillStyle='#102936'; ctx.fillRect(0,0,960,720);
+    ctx.fillStyle='#acd9db'; ctx.font='600 28px Arial'; ctx.fillText(view.progress.toUpperCase(),44,60);
+    ctx.fillStyle='white'; ctx.font='bold 49px Arial'; ctx.fillText(view.title,44,138);
+    ctx.font='32px Arial'; ctx.fillStyle='#f0f5f6';
+    let y=wrapped(view.text,44,208,872,42)+16;
+    for (const [key,val] of view.fields || []) {
+      ctx.fillStyle='#b3d1da'; ctx.font='28px Arial'; ctx.fillText(key,44,y);
+      ctx.fillStyle='white'; ctx.font='600 28px Arial'; ctx.fillText(val,320,y); y+=42;
+    }
+    hitZones=view.actions.map(([key,title],i)=>{
+      const w=view.actions.length===2 ? 412 : 872, x=44+i*456;
+      ctx.fillStyle=i===0?'#c4e5d2':'#e2e8ee'; ctx.fillRect(x,582,w,86);
+      ctx.fillStyle='#172d38'; ctx.font='bold 32px Arial'; ctx.fillText(title,x+22,636);
+      return {key,x,y:582,w,h:86};
+    });
+    screenMap.needsUpdate=true;
+    const scanned=['record','feedback'].includes(view.phase);
+    passport.position.set(scanned?7.76:7.92,scanned?1.096:1.065,scanned?8.75:8.60);
+    band.position.copy(passport.position); band.position.y+=.014; band.position.z+=.04;
+    visitor.material.color.set(['#4b7993','#806d91','#497966','#985f54'][view.index%4]);
+  }
+
+  const rig=new THREE.Group();
+  world.add(rig);
+  const camera=new THREE.PerspectiveCamera(57,1,.035,80);
+  rig.add(camera);
+  let hall=false;
+  function viewpoint() {
+    if (hall) {
+      camera.position.set(2.3,1.95,1.4);
+      camera.lookAt(.55,1.57,9.4);
+    } else {
+      camera.position.set(7.17,1.85,10.30);
+      camera.lookAt(7.04,1.50,8.45);
+    }
+    $('view-name').textContent=hall?'Arrivals hall':'Inspector booth 01';
+    $('view-toggle').textContent=hall?'Return to desk':'View arrivals hall';
+  }
+  viewpoint();
+  $('view-toggle').hidden=false;
+  $('view-toggle').onclick=()=>{hall=!hall;viewpoint();};
+  const viewport=$('viewport');
+  viewport.append(renderer.domElement);
+  renderer.domElement.setAttribute('aria-label','Interactive 3D airport. The adjacent desk controls perform all case actions.');
+  function resize() {
+    if (renderer.xr.isPresenting) return;
+    const {width,height}=viewport.getBoundingClientRect();
+    renderer.setSize(width,height,false);
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(viewport);
+  resize();
+  const ray=new THREE.Raycaster();
+  function select() {
+    const hit=ray.intersectObjects([screen,passport])[0];
+    if (!hit || !current) return;
+    if (hit.object===passport && current.phase==='interview') return act('scan');
+    if (hit.object!==screen) return;
+    const x=hit.uv.x*panel.width,y=(1-hit.uv.y)*panel.height;
+    const zone=hitZones.find(b=>x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h);
+    if(zone) act(zone.key);
+  }
+  renderer.domElement.addEventListener('click', event=>{
+    if (renderer.xr.isPresenting || hall) return;
+    const r=renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera({x:2*(event.clientX-r.left)/r.width-1,y:1-2*(event.clientY-r.top)/r.height},camera);
+    select();
+  });
+
+  async function enterVR() {
+    try {
+      const session=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});
+      rig.position.set(7.03,.18,10.04);
+      camera.position.set(0,0,0); camera.rotation.set(0,0,0);
+      await renderer.xr.setSession(session);
+      $('scene-status').textContent='Point a controller at the monitor and press the trigger.';
+    } catch {
+      rig.position.set(0,0,0); viewpoint();
+      $('scene-status').textContent='The headset session could not start. The desk controls are available below.';
+    }
+  }
+  if (navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(()=>false)) {
+    $('vr').hidden=false;
+    $('vr').onclick=enterVR;
+    for(let hand=0;hand<2;hand++) {
+      const controller=renderer.xr.getController(hand);
+      rig.add(controller);
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-2.4)]),new THREE.LineBasicMaterial({color:0x97e4fc}));
+      controller.add(line);
+      controller.addEventListener('select',()=>{ray.setFromXRController(controller);select();});
+    }
+    renderer.xr.addEventListener('sessionend',()=>{
+      rig.position.set(0,0,0); viewpoint(); resize(); $('scene-status').textContent='';
+    });
+  }
+  renderer.setAnimationLoop(()=>renderer.render(world,camera));
+  return {update};
+}

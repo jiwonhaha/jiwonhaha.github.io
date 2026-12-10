@@ -1,0 +1,91 @@
+// Dialogue and document fields are adapted from the Unity Story and Passport UI prefabs.
+const cases = [
+  {name: 'Dr. Lena Kovač', country: 'Croatia', purpose: 'I’m starting a new job here as a doctor.', visa: 'Work', ticket: 'One way', expires: '12 Mar 2028', pass: true, reason: 'The work visa matches the job described in the interview.'},
+  {name: 'Matheus Silva', country: 'Brazil', purpose: 'I’m a software developer. I’m here for work.', visa: 'Travel', ticket: 'None', expires: '12 Mar 2025', pass: false, reason: 'The case calls for a work visa. The scanned record lists a travel visa.'},
+  {name: 'Jimin Kim', country: 'South Korea', purpose: 'I’m visiting for six days and then flying home.', visa: 'Exempt in this scenario', ticket: 'In six days', expires: '3 Nov 2026', pass: true, reason: 'This case grants a short-visit exemption. The return ticket matches the six-day visit.'},
+  {name: 'Jamal Al-Farsi', country: 'Saudi Arabia', purpose: 'I’m on holiday. My return flight is in two weeks.', visa: 'Travel', ticket: 'In two weeks', expires: '1 Dec 2024', pass: true, reason: 'The tourism visa and return ticket match the visit. The passport covers the trip at the scenario date.'},
+  {name: 'Sirikanya Chaiwong', country: 'Thailand', purpose: 'I plan to stay and find work. I haven’t booked a flight home.', visa: 'Travel', ticket: 'None', expires: '3 Nov 2027', pass: false, reason: 'The travel visa does not cover the stated plan to work in this scenario.'}
+];
+
+let shift, index, phase, results, scene;
+const $ = id => document.getElementById(id);
+
+function start() {
+  const pool = [...cases];
+  shift = Array.from({length: 4}, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  index = 0;
+  phase = 'arrival';
+  results = [];
+  render();
+}
+
+function advance(action) {
+  if (phase === 'arrival' && action === 'ask') phase = 'interview';
+  else if (phase === 'interview' && action === 'scan') phase = 'record';
+  else if (phase === 'record' && ['grant', 'refuse'].includes(action)) {
+    results.push({name: shift[index].name, decision: action === 'grant', expected: shift[index].pass});
+    phase = 'feedback';
+  } else if (phase === 'feedback' && action === 'next') {
+    index++;
+    phase = index === shift.length ? 'summary' : 'arrival';
+  } else if (phase === 'summary' && action === 'restart') {
+    start();
+    return;
+  } else return;
+  render();
+}
+
+function content() {
+  const item = shift[index];
+  if (phase === 'summary') {
+    const score = results.filter(r => r.decision === r.expected).length;
+    return {title: 'Shift complete', text: score + ' of 4 decisions matched the supervisor’s answer key.', actions: [['restart', 'Start another shift']]};
+  }
+  if (phase === 'arrival') return {title: 'Traveller at the desk', text: 'A traveller offers you a passport. Ask why they are visiting.', actions: [['ask', 'Ask purpose of visit']]};
+  if (phase === 'interview') return {title: 'Traveller interview', text: '“' + item.purpose + '”', actions: [['scan', 'Scan passport']]};
+  if (phase === 'record') return {title: item.name, text: '“' + item.purpose + '”', fields: [['Nationality', item.country], ['Visa', item.visa], ['Return ticket', item.ticket], ['Passport expiry', item.expires]], actions: [['grant', 'Grant entry'], ['refuse', 'Refuse entry']]};
+  const matched = results[index].decision === item.pass;
+  return {title: 'Supervisor feedback', text: (matched ? 'Decision matched. ' : 'Decision differed. ') + item.reason, fields: [['Your decision', results[index].decision ? 'Grant entry' : 'Refuse entry'], ['Case answer', item.pass ? 'Grant entry' : 'Refuse entry']], actions: [['next', index === 3 ? 'Review shift' : 'Next traveller']]};
+}
+
+function render() {
+  const view = content();
+  const progress = phase === 'summary' ? 'Lobby debrief' : 'Case ' + (index + 1) + ' of ' + shift.length;
+  $('round').textContent = progress;
+  $('case-title').textContent = view.title;
+  $('message').textContent = view.text;
+  $('record').replaceChildren();
+  for (const [label, value] of view.fields || []) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label;
+    dd.textContent = value;
+    $('record').append(dt, dd);
+  }
+  const moveFocus = $('actions').contains(document.activeElement);
+  $('actions').replaceChildren();
+  for (const [i, [key, label]] of view.actions.entries()) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    if (!i) button.classList.add('primary');
+    button.onclick = () => advance(key);
+    $('actions').append(button);
+  }
+  if (moveFocus) $('actions').firstElementChild.focus({preventScroll: true});
+  $('review').replaceChildren();
+  if (phase === 'summary') for (const r of results) {
+    const row = document.createElement('li');
+    row.textContent = r.name + ' — ' + (r.decision ? 'granted' : 'refused') + ' · ' + (r.decision === r.expected ? 'matched' : 'differed');
+    $('review').append(row);
+  }
+  scene?.update({...view, progress, phase, index});
+}
+
+start();
+try {
+  const {createAirport} = await import('./scene.js');
+  scene = await createAirport(advance);
+  render();
+} catch (error) {
+  $('scene-status').textContent = '3D view unavailable. You can complete the shift using the desk controls.';
+  console.warn('Airport view unavailable', error);
+}

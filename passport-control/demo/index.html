@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inspector’s desk · Passport Control Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="../../resources/favicon.svg">
+  <link rel="stylesheet" href="demo.css">
+  <script type="importmap">{"imports":{"three":"../../gausscraft/studio/vendor/three/build/three.module.min.js"}}</script>
+</head>
+<body>
+  <header><a class="brand" href="../../"><img width="36" height="36" src="../../resources/favicon.svg" alt="">Jiwon Park</a><a href="../">Project page</a></header>
+  <main>
+    <h1>Inspector’s desk</h1>
+    <p class="lead">Interview the traveller, scan their passport, then decide whether to grant entry. Each case follows the original simulation’s March 2024 scenario.</p>
+    <div class="station">
+      <section class="scene" aria-label="Airport view">
+        <div id="viewport"><img id="backdrop" src="../figures/booths.jpg" alt="Original airport checkpoint in Unity."></div>
+        <div class="view-controls"><span id="view-name">Airport checkpoint</span><button id="view-toggle" hidden>View arrivals hall</button><button id="vr" hidden>Enter VR</button></div>
+        <p id="scene-status" role="status"></p>
+      </section>
+      <section class="case" aria-labelledby="case-title">
+        <p id="round"></p><h2 id="case-title">Inspection</h2>
+        <p id="message" aria-live="polite"></p>
+        <dl id="record"></dl><div id="actions"></div>
+        <ol id="review"></ol>
+      </section>
+    </div>
+    <p class="note">Single-player adaptation of the three-person Unity simulation. The supervisor’s feedback uses the original case answers.</p>
+    <noscript>Enable JavaScript to play the inspector demo.</noscript>
+  </main>
+  <script type="module" src="desk.js"></script>
+</body>
+</html>

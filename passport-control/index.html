@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A three-person social VR project built with Unity and Ubiq. Explore the airport and try the inspector’s role in a playable browser demo.">
+  <title>Passport Control Simulator · Jiwon Park</title>
+  <link rel="icon" type="image/svg+xml" href="../resources/favicon.svg">
+  <link rel="stylesheet" href="../metr/style.css">
+  <link rel="stylesheet" href="project.css">
+</head>
+<body>
+  <header class="publication-header project-header">
+    <a class="home-mark" href="../" aria-label="Jiwon Park homepage"><img src="../resources/favicon.svg" width="40" height="40" alt=""></a>
+    <h1>Passport Control Simulator</h1>
+    <p class="byline">A three-person airport simulation in virtual reality</p>
+    <p class="credit"><a href="../">Jiwon Park</a> · UCL Virtual Environments group project · 2024</p>
+    <nav class="publication-links" aria-label="Project resources">
+      <a href="demo/">Play inspector demo</a>
+      <a href="../resources/passport.pdf">Project report</a>
+      <a href="https://github.com/jiwonhaha/Passport-control-simulator">Code</a>
+    </nav>
+  </header>
+  <main>
+    <figure class="teaser">
+      <div class="pair">
+        <img src="figures/arrivals.jpg" width="960" height="592" alt="The Unity arrivals hallway with a welcome sign and airport windows.">
+        <img src="figures/booths.jpg" width="960" height="592" alt="Queue barriers leading to three glass-fronted inspection booths.">
+      </div>
+      <figcaption>The arrivals hall and inspection booths in the original Unity environment.</figcaption>
+    </figure>
+    <section class="prose" id="summary">
+      <h2>Project summary</h2>
+      <p>Three participants share an airport checkpoint, each with a different piece of the story. The traveller knows the purpose of the visit. The inspector can ask questions and scan the passport. The supervisor sees the case answer and observes how the inspector reaches a decision.</p>
+      <p>The group meets in a lobby to choose roles, then moves into the airport. After four cases, everyone returns to the lobby to compare the inspector’s decisions with the supervisor’s assessments. The debrief gives participants a chance to explain which details they used or missed.</p>
+    </section>
+    <section class="prose" id="architecture">
+      <h2>How the simulator works</h2>
+      <figure class="method-figure lobby">
+        <img loading="lazy" src="figures/lobby.jpg" width="760" height="469" alt="The meeting room with its role selection screen and desks.">
+        <figcaption>The lobby is the starting point for role selection and the final group review.</figcaption>
+      </figure>
+      <h3>A shared airport</h3>
+      <p>The team built the room, booths, passports, scanner and monitors in Blender, then assembled the airport in Unity. The XR Interaction Toolkit handles grabbing and movement. When the traveller picks up a passport, Ubiq shares its held state and position so the other participants can follow the handoff.</p>
+      <h3>One scan, two views</h3>
+      <p>Placing the passport on the scanner triggers a collision event. The inspector’s monitor shows the case record. The supervisor’s monitor adds the expected decision and its rationale. Each role can see only its own instructions.</p>
+      <h3>Keeping the rounds in sync</h3>
+      <p>The game starts when three people have claimed different roles. The traveller’s client shares a random sequence of distinct cases with the others. Networked buttons record the inspector’s decision and supervisor’s assessment once per round. The game uses the same case sequence to reconstruct the results in the lobby.</p>
+    </section>
+    <section class="prose try-demo">
+      <h2>Try the inspector’s desk</h2>
+      <p>The single-player browser adaptation uses the project’s airport model and five scripted traveller cases. Each shift draws four. Read the traveller’s account, scan the document, and compare your decision with the original supervisor answer key. You can play with a mouse, keyboard or touchscreen. A compatible WebXR headset can also open the desk in VR.</p>
+      <a class="demo-link" href="demo/">Play inspector demo</a>
+    </section>
+  </main>
+  <footer><a href="../">Jiwon Park</a> · <a href="../resources/passport.pdf">Project report</a></footer>
+</body>
+</html>
