@@ -12,22 +12,17 @@
 </head>
 <body>
   <header class="publication-header project-header">
-    <a class="home-mark" href="../" aria-label="Jiwon Park homepage"><img src="../resources/favicon.svg?v=jp1" width="40" height="40" alt=""></a>
+    <img class="home-mark" src="../resources/favicon.svg?v=jp1" width="40" height="40" alt="Jiwon Park monogram">
     <h1>Passport Control Simulator</h1>
     <p class="byline">A three-person airport simulation in virtual reality</p>
-    <p class="credit"><a href="../">Jiwon Park</a> and <a href="https://pruetikorn1224.github.io/portfolio-website/">Pruetikorn Chirattitikarn</a> · UCL Virtual Environments · 2024</p>
-    <nav class="publication-links" aria-label="Project resources">
-      <a href="#demo">Play 3D demo</a>
-      <a href="../resources/passport.pdf">Project report</a>
-      <a href="https://github.com/jiwonhaha/Passport-control-simulator">Code</a>
-    </nav>
+    <p class="credit">Jiwon Park and Pruetikorn Chirattitikarn · UCL Virtual Environments · 2024</p>
   </header>
   <main>
     <section class="inline-demo" id="demo" aria-labelledby="demo-title">
       <h2 id="demo-title">Play the inspector</h2>
       <p>Play the inspector for four travellers. Follow each arrival on the terminal map, ask why they are visiting, then take their passport, scan it, and decide whether to grant entry. The single-player demo uses the original project’s airport and March 2024 scenarios.</p>
       <iframe id="desk-frame" title="Playable 3D passport inspection desk" src="demo/?embed" allow="xr-spatial-tracking; fullscreen" allowfullscreen></iframe>
-      <p class="play-help">Select a marked location on the terminal map to visit it in 3D. Zoom in and drag to explore the floor plan, or choose <strong>Full screen</strong> for a larger view. Select the traveller to start an interview, or use the desk controls. On a compatible headset, select <strong>Enter VR</strong> and point a controller at the desk monitor. <a href="demo/">Open standalone demo</a></p>
+      <p class="play-help">Select a marked location on the terminal map to visit it in 3D. Zoom in and drag to explore the floor plan, or choose <strong>Full screen</strong> for a larger view. Select the traveller to start an interview, or use the desk controls. On a compatible headset, select <strong>Enter VR</strong> and point a controller at the desk monitor.</p>
     </section>
     <figure class="teaser">
       <div class="pair">
@@ -55,7 +50,6 @@
       <p>The game starts when three people have claimed different roles. The traveller’s client shares a random sequence of distinct cases with the others. Networked buttons record the inspector’s decision and supervisor’s assessment once per round. The game uses the same case sequence to reconstruct the results in the lobby.</p>
     </section>
   </main>
-  <footer><a href="../">Jiwon Park</a> · <a href="../resources/passport.pdf">Project report</a></footer>
   <script>
     const frame = document.getElementById('desk-frame');
     let observer;
