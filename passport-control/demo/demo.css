@@ -75,3 +75,7 @@ dd { margin: 0; font-weight: 600; }
   .terminal-plan { flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; }
   #map-window { width: 100%; }
 }
+
+.document-record:has(#passport-cover:not([hidden])) { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+#passport-cover { width: clamp(54px, 6vw, 82px); height: auto; border-radius: 3px; }
+#passport-cover:not([hidden]) + #record { flex: 1; min-width: 0; margin: 0; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; overflow-wrap: anywhere; }

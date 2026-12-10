@@ -17,7 +17,7 @@
   <header><a class="brand" href="../../"><img width="36" height="36" src="../../resources/favicon.svg" alt="">Jiwon Park</a><a href="../">Project page</a></header>
   <main>
     <h1>Inspector’s desk</h1>
-    <p class="lead">Interview the traveller, scan their passport, then decide whether to grant entry. Each case follows the original simulation’s March 2024 scenario.</p>
+    <p class="lead">Interview the traveller, take their passport, scan it, then decide whether to grant entry. Each case follows the original simulation’s March 2024 scenario.</p>
     <div id="simulator">
     <div class="station">
       <section class="scene" aria-label="Airport view">
@@ -28,7 +28,8 @@
       <section class="case" aria-labelledby="case-title">
         <p id="round"></p><h2 id="case-title">Inspection</h2>
         <p id="message" aria-live="polite"></p>
-        <dl id="record"></dl><div id="actions"></div>
+        <div class="document-record"><img id="passport-cover" alt="" hidden><dl id="record"></dl></div>
+        <div id="actions"></div>
         <ol id="review"></ol>
       </section>
     </div>

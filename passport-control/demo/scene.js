@@ -85,10 +85,33 @@ export async function createAirport(act, terminalMap) {
   }
   box(2.8,.13,1.2,'#aa9780',7.05,.95,8.27);
   box(.42,.06,.34,'#283e48',7.76,1.05,8.75);
-  const passport=box(.16,.025,.225,'#812f47',7.92,1.065,8.60);
-  const band=box(.095,.002,.012,'#e1c585',7.92,1.079,8.64);
   const traveller = createTraveller();
   world.add(traveller.person);
+  const paper = surface('#d4cbb6'), coverFace = surface('#ffffff');
+  const passport = new THREE.Mesh(new THREE.BoxGeometry(.17, .24, .02),
+    [paper, paper, paper, paper, coverFace, coverFace]);
+  const covers = new Map();
+  function placePassport(phase, profile) {
+    passport.visible = Boolean(profile);
+    if (!profile) return;
+    if (!covers.has(profile.cover)) {
+      const texture = loader.load(profile.cover);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      covers.set(profile.cover, texture);
+    }
+    coverFace.map = covers.get(profile.cover);
+    coverFace.needsUpdate = true;
+    if (phase === 'received' || phase === 'record') {
+      world.add(passport);
+      passport.rotation.set(-Math.PI / 2, 0, .08);
+      if (phase === 'record') passport.position.set(7.76, 1.091, 8.75);
+      else passport.position.set(6.49, 1.026, 8.65);
+    } else {
+      traveller.passportGrip.add(passport);
+      passport.position.set(0, 0, 0);
+      passport.rotation.set(phase === 'interview' ? 1.0 : 0, 0, -.08);
+    }
+  }
   const mapTexture = new THREE.CanvasTexture(terminalMap.canvas);
   mapTexture.colorSpace = THREE.SRGBColorSpace;
   mapTexture.generateMipmaps = false;
@@ -139,11 +162,8 @@ export async function createAirport(act, terminalMap) {
       return {key,x,y:582,w,h:86};
     });
     screenMap.needsUpdate=true;
-    const scanned=['record','feedback'].includes(view.phase);
-    passport.position.set(scanned?7.76:7.92,scanned?1.096:1.065,scanned?8.75:8.60);
-    band.position.copy(passport.position); band.position.y+=.014; band.position.z+=.04;
-    passport.visible = band.visible = !['feedback','summary'].includes(view.phase);
     traveller.update(view);
+    placePassport(view.phase, view.profile);
     drawMap();
   }
 
@@ -230,13 +250,14 @@ export async function createAirport(act, terminalMap) {
   const ray=new THREE.Raycaster();
   function select() {
     const targets = [screen];
-    if (passport.visible) targets.push(passport);
-    if (current?.phase === 'arrival') targets.push(traveller.person);
+    if (current?.phase === 'received') targets.push(passport);
+    if (current?.phase === 'arrival' || current?.phase === 'interview') targets.push(traveller.person);
     const hit=ray.intersectObjects(targets,true)[0];
     if (!hit || !current) return;
-    if (hit.object===passport && current.phase==='interview') return act('scan');
-    if (current.phase === 'arrival' && hit.object !== screen && hit.object !== passport) return act('ask');
-    if (hit.object!==screen) return;
+    if (hit.object !== screen) {
+      if (current.phase === 'received') return act('scan');
+      return act(current.phase === 'arrival' ? 'ask' : 'take');
+    }
     const x=hit.uv.x*panel.width,y=(1-hit.uv.y)*panel.height;
     const zone=hitZones.find(b=>x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h);
     if(zone) act(zone.key);

@@ -37,7 +37,9 @@ export function createTraveller() {
     oval(leg, shoes, 0, -.763, .041, .105, .064, .151);
     arms.push(arm); legs.push(leg);
   }
-  const booklet = part(arms[1], new THREE.BoxGeometry(.104,.135,.018), material('#88394d'), .044,-.408,.08);
+  const passportGrip = new THREE.Group();
+  passportGrip.position.set(.055, -.39, .095);
+  arms[1].add(passportGrip);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let path = [], route = [], stride = 0, phase, decision;
   function place([x,z]) { person.position.set(x,.2,z); }
@@ -47,7 +49,7 @@ export function createTraveller() {
     if (phase !== 'feedback') person.rotation.y = .26;
     legs.forEach(leg => leg.rotation.x = 0);
     arms.forEach(arm => arm.rotation.x = 0);
-    if (phase === 'interview' || phase === 'record') arms[1].rotation.x = -.86;
+    if (phase === 'interview') arms[1].rotation.x = -1.16;
     body.position.y = 0;
   }
   function update(view) {
@@ -55,7 +57,6 @@ export function createTraveller() {
     phase = view.phase;
     decision = view.decision;
     person.visible = phase !== 'summary';
-    booklet.visible = phase === 'arrival' || phase === 'interview';
     if (phase === 'arrival') {
       jacket.color.set(['#387589','#945d54','#57795f','#756687'][view.index % 4]);
       place(approach[0]); route = approach; path = approach.slice(1);
@@ -89,5 +90,5 @@ export function createTraveller() {
     }
     return true;
   }
-  return {person, update, tick, get route() {return route;}, get walking() {return path.length > 0;}};
+  return {person, passportGrip, update, tick, get route() {return route;}, get walking() {return path.length > 0;}};
 }
