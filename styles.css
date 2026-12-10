@@ -1,272 +1,96 @@
-/* =========================================
-   1. VARIABLES & RESET
-   ========================================= */
-   :root {
-    --bg-color: #f8f9fa;       /* Very light grey for background */
-    --card-bg: #ffffff;        /* Pure white for cards */
-    --primary-color: #2c3e50;  /* Dark Slate for headers */
-    --accent-color: #3498db;   /* Professional Blue for links/buttons */
-    --text-color: #4a5568;     /* Soft dark grey for text (easier on eyes) */
-    --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
-    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
-    --radius: 8px;
-    --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
-  
-  * {
-    box-sizing: border-box;
-  }
-
-.hero-image-container {
-  margin-bottom: 1.5rem; 
+:root {
+  color-scheme: light;
+  --ink: #192d3a;
+  --muted: #4b5c64;
+  --link: #205878;
+  --line: #cfdbdd;
+  --paper: #f9fbfa;
+  --serif: "Castoro", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font: 100%/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
 }
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, ul { margin: 0; }
+img { display: block; }
+a { color: var(--link); text-underline-offset: .22em; }
+a:hover { text-decoration: underline; }
+a:focus-visible { outline: 3px solid #1875ba; outline-offset: 4px; border-radius: 3px; }
+[id] { scroll-margin-top: 5rem; }
+.wrap { width: min(69rem, calc(100% - clamp(2rem, 9vw, 8rem))); margin-inline: auto; }
+.skip-link { position: fixed; z-index: 3; top: 8px; left: 10px; padding: 10px 16px; background: white; transform: translateY(-160%); }
+.skip-link:focus { top: 68px; transform: none; }
 
-.hero-img {
-  width: 180px;            
-  height: 180px;
-  object-fit: cover;       
-  border-radius: 50%;      
-  border: 4px solid white; 
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); 
+.site-header { border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 2; }
+.nav-bar, .brand, nav, .links, .contact-bar, .social { display: flex; align-items: center; }
+.nav-bar { min-height: 64px; justify-content: space-between; gap: 12px; }
+.brand { gap: 10px; color: var(--ink); font-weight: 700; letter-spacing: -.025em; text-decoration: none; }
+.brand img { width: 35px; height: 35px; }
+nav { gap: clamp(.75rem, 2.5vw, 2.25rem); }
+nav a, .social a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: .94rem; font-weight: 550; }
+
+.profile { display: grid; grid-template-columns: 1fr auto; gap: clamp(1.75rem, 6vw, 6rem); align-items: center; padding: clamp(2.1rem, 4.7vw, 4.25rem) 0; border-bottom: 1px solid var(--line); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
+h1 { font-size: clamp(3rem, 6.2vw, 5.5rem); line-height: .99; letter-spacing: -.06em; }
+.intro { max-width: 36rem; margin-top: 1.05rem; font-size: clamp(1.05rem, 1.7vw, 1.35rem); line-height: 1.45; letter-spacing: -.015em; }
+.education { color: var(--muted); font-size: .92rem; line-height: 1.5; margin: .95rem 0 1.25rem; }
+.button { display: inline-flex; gap: 1.1rem; align-items: center; min-height: 44px; padding: .55rem 1.1rem; font-weight: 600; font-size: .9rem; color: white; background: #214457; text-decoration: none; border-radius: 7px; }
+.button:hover { background: #153244; text-decoration: none; }
+.portrait { width: clamp(10rem, 20vw, 15rem); height: auto; aspect-ratio: 1; border-radius: 20px; }
+
+#portfolio { padding-block: clamp(1.6rem, 3vw, 2.6rem) clamp(2rem, 5vw, 4rem); }
+h2 { font-size: clamp(2.15rem, 3.5vw, 3rem); letter-spacing: -.045em; line-height: 1.16; }
+.project-list { list-style: none; padding: 0; margin-top: 1.25rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1rem, 3vw, 2rem); }
+.feature { display: flex; flex-direction: column; padding-bottom: 1.6rem; min-width: 0; }
+.feature-link, h3 a { display: block; text-decoration: none; color: var(--ink); }
+.feature-link:hover, h3 a:hover { text-decoration: none; color: var(--link); }
+.feature-link:hover h3, h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.preview { overflow: hidden; display: flex; align-items: center; width: 100%; aspect-ratio: 2.55; background: white; border: 1px solid var(--line); border-radius: 12px; }
+.pipeline { padding: .65rem; }
+.pipeline img { width: 100%; height: 100%; object-fit: contain; }
+.pose { background: #edf2ef; }
+.pose img { width: 50%; height: 100%; object-fit: contain; }
+.pose img + img { border-left: 2px solid white; }
+h3 { font-size: clamp(1.5rem, 2.4vw, 2.15rem); line-height: 1.17; letter-spacing: -.037em; }
+.feature h3 { margin: .95rem 0 .35rem; }
+h3 span { display: inline-block; font: 400 .52em/1 "Inter", Arial, sans-serif; vertical-align: .17em; color: var(--link); }
+.feature p, .details p { color: var(--muted); max-width: 63ch; }
+.feature p { flex: 1; }
+.links { flex-wrap: wrap; gap: .15rem 1.2rem; margin-top: .65rem; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .88rem; }
+.links .demo { background: #e3eef1; color: #204859; padding: .35rem .8rem; border-radius: 6px; text-decoration: none; }
+.links .demo:hover { background: #d2e5eb; }
+.compact { grid-column: 1 / -1; display: grid; grid-template-columns: clamp(7rem, 14vw, 10rem) 1fr; gap: clamp(1rem, 3vw, 2rem); align-items: center; border-top: 1px solid var(--line); padding: 1.2rem 0; }
+.thumbnail { width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+.compact h3 { font-size: clamp(1.35rem, 2.1vw, 1.8rem); }
+.details p { margin-top: .3rem; }
+.format { font-size: .65rem; font-weight: 650; letter-spacing: .035em; }
+
+footer { background: #eaf1f2; border-top: 1px solid var(--line); }
+.contact-bar { justify-content: space-between; gap: 12px; padding-top: 1.75rem; }
+.contact-bar h2 { font-size: 1.9rem; }
+.email { display: inline-flex; align-items: center; min-height: 44px; }
+.social { gap: 1.5rem; }
+.copyright { padding-block: 1rem 1.6rem; color: var(--muted); font-size: .8rem; }
+
+@media (max-width: 660px) {
+  .nav-bar { min-height: 56px; }
+  nav a { font-size: .875rem; }
+  .brand { gap: 6px; }
+  .brand img { width: 30px; height: 30px; }
+  .profile { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; padding-block: 1.8rem; }
+  .profile-copy { display: contents; }
+  h1 { grid-area: 1 / 1; }
+  .portrait { grid-area: 1 / 2; width: clamp(4.3rem, 15vw, 6.3rem); border-radius: 12px; }
+  .intro, .education, .button { grid-column: 1 / -1; }
+  .intro { margin-top: .35rem; }
+  .education { margin: .25rem 0 .4rem; }
+  .button { justify-self: start; }
+  .project-list { grid-template-columns: minmax(0, 1fr); }
+  .feature + .feature { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  .compact { grid-template-columns: 5rem minmax(0, 1fr); align-items: start; gap: .85rem; }
+  .thumbnail { aspect-ratio: 1.24; }
+  .details p { font-size: .94rem; }
+  .links { gap: .1rem .9rem; }
+  .contact-bar { flex-wrap: wrap; }
 }
-  
-  body {
-    font-family: var(--font-stack);
-    margin: 0;
-    padding: 0;
-    line-height: 1.7;
-    color: var(--text-color);
-    background-color: var(--bg-color);
-  }
-  
-  /* =========================================
-     2. HEADER & NAVIGATION
-     ========================================= */
-  header {
-    background-color: var(--card-bg);
-    border-bottom: 1px solid #e2e8f0;
-    padding: 0;
-    position: sticky; /* Keeps nav visible while scrolling */
-    top: 0;
-    z-index: 1000;
-  }
-  
-  header nav ul {
-    list-style: none;
-    padding: 1rem;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    gap: 2.5rem;
-  }
-  
-  header nav ul li a {
-    color: var(--primary-color);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1rem;
-    transition: color 0.2s ease;
-  }
-  
-  header nav ul li a:hover {
-    color: var(--accent-color);
-  }
-  
-  /* =========================================
-     3. SECTIONS & LAYOUT
-     ========================================= */
-  .container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 3rem 1.5rem;
-  }
-  
-  section {
-    margin-bottom: 4rem;
-  }
-  
-  h2 {
-    color: var(--primary-color);
-    font-size: 1.8rem;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #e2e8f0;
-  }
-  
-  /* =========================================
-     4. HERO SECTION (HOME)
-     ========================================= */
-  #home {
-    text-align: center;
-    padding: 4rem 1rem;
-    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-  }
-  
-  #home h2 {
-    border-bottom: none;
-    font-size: 2.5rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  /* =========================================
-     5. ABOUT SECTION
-     ========================================= */
-  .about-content {
-    display: flex;
-    align-items: flex-start; /* Aligns top of image with text */
-    gap: 2.5rem;
-    background-color: var(--card-bg);
-    padding: 2rem;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-  }
-  
-  .about-image img {
-    border-radius: 50%;
-    border: 3px solid #e2e8f0;
-    width: 150px;
-    height: 150px;
-    object-fit: cover;
-    display: block;
-  }
-  
-  .education {
-    margin-bottom: 1.5rem;
-  }
-  
-  .education p {
-    margin: 0.25rem 0;
-  }
-  
-  /* =========================================
-     6. PORTFOLIO (GRID LAYOUT)
-     ========================================= */
-  #portfolio ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive Grid */
-    gap: 2rem;
-  }
-  
-  #portfolio ul li {
-    background-color: var(--card-bg);
-    padding: 1.5rem;
-    border-radius: var(--radius);
-    border: 1px solid #e2e8f0;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  #portfolio ul li:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-md);
-  }
-  
-  /* Project Title */
-  #portfolio ul li strong {
-    display: block;
-    font-size: 1.1rem;
-    color: var(--primary-color);
-    margin-bottom: 1rem;
-    min-height: 3.5rem; /* Ensures alignment across rows */
-  }
-  
-  .project-img {
-    width: 100%;
-    height: 180px;
-    object-fit: cover; /* Crops image neatly */
-    border-radius: 4px;
-    margin-bottom: 1rem;
-    border: 1px solid #edf2f7;
-  }
-  
-  /* Action Buttons */
-  .project-links {
-    margin-top: auto; /* Pushes buttons to bottom */
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-  }
-  
-  .project-links a {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.4rem 0.8rem;
-    font-size: 0.85rem;
-    border-radius: 4px;
-    text-decoration: none;
-    font-weight: 500;
-    transition: background-color 0.2s;
-  }
-  
-  /* Style specific links (GitHub vs Paper) */
-  .project-links a {
-    background-color: #f1f5f9;
-    color: var(--primary-color);
-    border: 1px solid #cbd5e1;
-  }
-  
-  .project-links a:hover {
-    background-color: #e2e8f0;
-    color: #000;
-  }
-  
-  /* Make "Project Page" or primary links stand out */
-  .project-links a:first-child {
-     /* Only if you want the first link to be "primary" style */
-     border-color: var(--accent-color);
-     color: var(--accent-color);
-     background-color: white;
-  }
-  
-  .project-links a i {
-    margin-right: 0.4rem;
-  }
-  
-  /* =========================================
-     7. FOOTER
-     ========================================= */
-  footer {
-    text-align: center;
-    padding: 3rem 0;
-    margin-top: 4rem;
-    color: #64748b;
-    border-top: 1px solid #e2e8f0;
-  }
-  
-  footer p a {
-    color: #64748b;
-    margin: 0 10px;
-    transition: color 0.2s;
-  }
-  
-  footer p a:hover {
-    color: var(--accent-color);
-  }
-  
-  /* =========================================
-     8. RESPONSIVE DESIGN
-     ========================================= */
-  @media (max-width: 768px) {
-    .about-content {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-  
-    .about-image img {
-      margin-bottom: 1.5rem;
-    }
-  
-    header nav ul {
-      gap: 1rem;
-    }
-  
-    #portfolio ul {
-      grid-template-columns: 1fr; /* Single column on mobile */
-    }
-  }

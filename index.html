@@ -1,109 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jiwon Park - Personal Website</title>
-  
-  <link rel="icon" type="image/svg+xml" href="resources/favicon.svg" />
-  
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jiwon Park’s portfolio of computer vision and 3D graphics research, interactive demos, and software projects.">
+  <title>Jiwon Park · Research and projects</title>
+  <link rel="icon" type="image/svg+xml" href="resources/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <header>
-    <nav>
-      <ul>
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#portfolio">Projects</a></li>
-        <!-- <li><a href="resources/cv.pdf" target="_blank">CV</a></li> -->
-      </ul>
-    </nav>
+<body id="home">
+  <a class="skip-link" href="#portfolio">Skip to projects</a>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand" href="#home" aria-label="Jiwon Park home"><img src="resources/favicon.svg" width="36" height="36" alt="">Jiwon Park</a>
+      <nav aria-label="Main navigation">
+        <a href="#about">About</a>
+        <a href="#portfolio">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <section id="home">
-    <div class="hero-image-container">
-      <img src="resources/photo.jpg" alt="Jiwon Park" class="hero-img" />
+  <main class="wrap">
+    <section id="about" class="profile" aria-labelledby="name">
+      <div class="profile-copy">
+        <h1 id="name">Jiwon Park</h1>
+        <p class="intro">I work on AI and computer vision, with a focus on reconstructing, editing, and exploring 3D scenes.</p>
+        <p class="education">MSc in Computer Graphics, Vision and Imaging<br>University College London · Distinction</p>
+        <a class="button" href="#portfolio">Explore projects <span aria-hidden="true">↓</span></a>
+      </div>
+      <img class="portrait" src="resources/home/portrait.jpg" width="470" height="470" alt="Jiwon Park" fetchpriority="high">
+    </section>
+
+    <section id="portfolio" tabindex="-1" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      <ul class="project-list">
+        <li class="feature">
+          <a class="feature-link" href="gausscraft/">
+            <div class="preview pipeline"><img src="resources/home/gausscraft.jpg" width="1040" height="469" alt="GaussCraft’s workflow from multi-view images through mesh editing to a new view."></div>
+            <h3>GaussCraft <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Reconstruct a scene with 2D Gaussian splatting, then edit its shape by deforming the underlying mesh.</p>
+          <div class="links" role="group" aria-label="GaussCraft resources">
+            <a class="demo" href="gausscraft/studio/">Try the editor</a>
+            <a href="resources/Master_Thesis.pdf" aria-label="GaussCraft paper (PDF)">Paper</a>
+            <a href="https://github.com/jiwonhaha/GaussCraft" aria-label="GaussCraft on GitHub">GitHub</a>
+          </div>
+        </li>
+        <li class="feature">
+          <a class="feature-link" href="metr/">
+            <div class="preview pose">
+              <img src="metr/samples/test_0009185.jpg" width="500" height="334" alt="A primate seated on a log.">
+              <img src="metr/figures/seated-prediction.jpg" width="500" height="334" alt="The same photograph with METR’s predicted joints.">
+            </div>
+            <h3>METR <span aria-hidden="true">↗</span></h3>
+          </a>
+          <p>A transformer trained on human poses learns to locate 17 landmarks on non-human primates.</p>
+          <div class="links" role="group" aria-label="METR resources">
+            <a class="demo" href="metr/#explorer">Try the pose explorer</a>
+            <a href="resources/thesis.pdf" aria-label="METR paper (PDF)">Paper</a>
+            <a href="https://github.com/jiwonhaha/METR" aria-label="METR on GitHub">GitHub</a>
+          </div>
+        </li>
+        <li class="compact">
+          <img class="thumbnail" loading="lazy" src="resources/home/blog.jpg" alt="" width="500" height="212">
+          <div class="details">
+            <h3><a href="https://jiwonhaha.github.io/jtech-blog/">Jiwon’s Tech Blog <span aria-hidden="true">↗</span></a></h3>
+            <p>Paper reviews and notes on computer vision, graphics, and AI.</p>
+          </div>
+        </li>
+        <li class="compact">
+          <img class="thumbnail" loading="lazy" src="passport-control/figures/booths.jpg" alt="" width="960" height="592">
+          <div class="details">
+            <h3><a href="passport-control/">Passport Control Simulator <span aria-hidden="true">↗</span></a></h3>
+            <p>A multiplayer VR airport checkpoint with a playable inspector’s desk in the browser.</p>
+            <div class="links" role="group" aria-label="Passport Control Simulator resources">
+              <a class="demo" href="passport-control/#demo">Play the demo</a>
+              <a href="resources/passport.pdf" aria-label="Passport Control Simulator report (PDF)">Report</a>
+              <a href="https://github.com/jiwonhaha/Passport-control-simulator" aria-label="Passport Control Simulator on GitHub">GitHub</a>
+            </div>
+          </div>
+        </li>
+        <li class="compact">
+          <img class="thumbnail" loading="lazy" src="resources/home/heat-kernel.jpg" alt="" width="500" height="264">
+          <div class="details">
+            <h3><a href="resources/hks.pdf">Heat Kernel Signature for Mesh Classification <span class="format">PDF</span></a></h3>
+            <p>Using heat diffusion to describe and classify the shapes of 3D meshes.</p>
+          </div>
+        </li>
+        <li class="compact">
+          <img class="thumbnail" loading="lazy" src="resources/home/swaperty.jpg" alt="" width="360" height="360">
+          <div class="details">
+            <h3><a href="https://github.com/jiwonhaha/Swaperty">Swaperty <span aria-hidden="true">↗</span></a></h3>
+            <p>A home-exchange website for listing properties and requesting swaps.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <footer id="contact">
+    <div class="wrap contact-bar">
+      <div><h2>Contact</h2><a class="email" href="mailto:jiwonpark0514@gmail.com">jiwonpark0514@gmail.com</a></div>
+      <div class="social"><a href="https://www.linkedin.com/in/jiwonhaha">LinkedIn</a><a href="https://github.com/jiwonhaha">GitHub</a></div>
     </div>
-
-    <h2>Hello, I'm Jiwon Park</h2>
-    
-    <p class="hero-tagline">
-      <strong>AI, Computer Vision &amp; 3D Vision</strong><br>
-      Exploring ideas through research and software projects.<br>
-      <span style="font-size: 0.9em; color: #555;">
-        MSc in Computer Graphics, Vision and Imaging — UCL, Distinction
-      </span>
-    </p>
-  </section>
-
-  <section id="portfolio">
-    <h2>Projects</h2>
-    <ul class="project-list">
-
-      <li>
-        <strong>GaussCraft: Precision Editing and Reconstruction with 2D Gaussian Splatting</strong>
-        <img src="gausscraft/static/videos/2dgs_intro.png" alt="Gaussian Splatting Editing" class="project-img" />
-        <div class="project-links">
-          <a href="./gausscraft/" target="_blank"><i class="fas fa-link"></i> Project Page</a>
-          <a href="https://github.com/jiwonhaha/GaussCraft" target="_blank"><i class="fab fa-github"></i> GitHub</a>
-          <a href="resources/Master_Thesis.pdf" target="_blank"><i class="fas fa-file-alt"></i> Paper</a>
-        </div>
-      </li>
-
-      <li>
-        <strong>Non-human Primates Pose Estimation using Transformers</strong>
-        <img src="resources/METR.jpg" alt="Pose Estimation" class="project-img" />
-        <div class="project-links">
-          <a href="./metr/" target="_blank"><i class="fas fa-link"></i> Project Page</a>
-          <a href="https://github.com/jiwonhaha/METR" target="_blank"><i class="fab fa-github"></i> GitHub</a>
-          <a href="resources/thesis.pdf" target="_blank"><i class="fas fa-file-alt"></i> Paper</a>
-        </div>
-      </li>
-
-      <li>
-        <strong>Jiwon's Tech Blog</strong>
-        <img src="resources/blog_preview.png" alt="Tech Blog Preview" class="project-img" />
-        <div class="project-links">
-          <a href="https://jiwonhaha.github.io/jtech-blog/" target="_blank"><i class="fas fa-rss"></i>Blog</a>
-        </div>
-      </li>
-
-      <li>
-        <strong>Passport Control Simulator</strong>
-        <img src="resources/passport_c.png" alt="Passport Control" class="project-img" />
-        <div class="project-links">
-          <a href="./passport-control/" target="_blank"><i class="fas fa-link"></i> Project Page</a>
-          <a href="https://github.com/jiwonhaha/Passport-control-simulator" target="_blank"><i class="fab fa-github"></i> GitHub</a>
-          <a href="resources/passport.pdf" target="_blank"><i class="fas fa-file-alt"></i> Paper</a>
-        </div>
-      </li>
-
-      <li>
-        <strong>Heat Kernel Signature for Mesh Classification</strong>
-        <img src="resources/hks.png" alt="HKS" class="project-img" />
-        <div class="project-links">
-          <a href="resources/hks.pdf" target="_blank"><i class="fas fa-file-alt"></i> Report</a>
-        </div>
-      </li>
-
-      <li>
-        <strong>Swaperty (Website)</strong>
-        <div class="project-links">
-          <a href="https://github.com/jiwonhaha/Swaperty" target="_blank"><i class="fab fa-github"></i> GitHub</a>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  <footer>
-    <p>&copy; 2024 Jiwon Park. All rights reserved.</p>
-    <p>
-      <a href="mailto:jiwonpark0514@gmail.com" target="_blank"><i class="fas fa-envelope fa-2x"></i></a>
-      <a href="https://www.linkedin.com/in/jiwonhaha" target="_blank"><i class="fab fa-linkedin fa-2x"></i></a>
-      <a href="https://github.com/jiwonhaha" target="_blank"><i class="fab fa-github fa-2x"></i></a>
-    </p>
+    <p class="wrap copyright">© 2024 Jiwon Park. All rights reserved.</p>
   </footer>
 </body>
 </html>
