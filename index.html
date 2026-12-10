@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Jiwon Park’s portfolio of computer vision and 3D graphics research, interactive demos, and software projects.">
   <title>Jiwon Park · Research and projects</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="resources/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="resources/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="resources/favicon.svg">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body id="home">
   <a class="skip-link" href="#portfolio">Skip to projects</a>
   <header class="site-header">
     <div class="wrap nav-bar">
-      <a class="brand" href="#home" aria-label="Jiwon Park home"><img src="resources/favicon.svg" width="36" height="36" alt="">Jiwon Park</a>
+      <a class="brand" href="#home" aria-label="Jiwon Park home"><img src="resources/apple-touch-icon.png" width="36" height="36" alt="">Jiwon Park</a>
       <nav aria-label="Main navigation">
         <a href="#about">About</a>
         <a href="#portfolio">Projects</a>
@@ -27,7 +29,7 @@
         <h1 id="name">Jiwon Park</h1>
         <p class="intro">I work on AI and computer vision, with a focus on reconstructing, editing, and exploring 3D scenes.</p>
         <p class="education">MSc in Computer Graphics, Vision and Imaging<br>University College London · Distinction</p>
-        <a class="button" href="#portfolio">Explore projects <span aria-hidden="true">↓</span></a>
+        <a class="button" href="#portfolio">Explore projects <span class="arrow down" aria-hidden="true"></span></a>
       </div>
       <img class="portrait" src="resources/home/portrait.jpg" width="470" height="470" alt="Jiwon Park" fetchpriority="high">
     </section>
@@ -38,11 +40,11 @@
         <li class="feature">
           <a class="feature-link" href="gausscraft/">
             <div class="preview pipeline"><img src="resources/home/gausscraft.jpg" width="1040" height="469" alt="GaussCraft’s workflow from multi-view images through mesh editing to a new view."></div>
-            <h3>GaussCraft <span aria-hidden="true">↗</span></h3>
+            <h3>GaussCraft <span class="arrow" aria-hidden="true"></span></h3>
           </a>
           <p>Reconstruct a scene with 2D Gaussian splatting, then edit its shape by deforming the underlying mesh.</p>
           <div class="links" role="group" aria-label="GaussCraft resources">
-            <a class="demo" href="gausscraft/studio/">Try the editor</a>
+            <a class="project-page" href="gausscraft/" aria-label="GaussCraft project page">Project page</a>
             <a href="resources/Master_Thesis.pdf" aria-label="GaussCraft paper (PDF)">Paper</a>
             <a href="https://github.com/jiwonhaha/GaussCraft" aria-label="GaussCraft on GitHub">GitHub</a>
           </div>
@@ -53,11 +55,11 @@
               <img src="metr/samples/test_0009185.jpg" width="500" height="334" alt="A primate seated on a log.">
               <img src="metr/figures/seated-prediction.jpg" width="500" height="334" alt="The same photograph with METR’s predicted joints.">
             </div>
-            <h3>METR <span aria-hidden="true">↗</span></h3>
+            <h3>METR <span class="arrow" aria-hidden="true"></span></h3>
           </a>
           <p>A transformer trained on human poses learns to locate 17 landmarks on non-human primates.</p>
           <div class="links" role="group" aria-label="METR resources">
-            <a class="demo" href="metr/#explorer">Try the pose explorer</a>
+            <a class="project-page" href="metr/" aria-label="METR project page">Project page</a>
             <a href="resources/thesis.pdf" aria-label="METR paper (PDF)">Paper</a>
             <a href="https://github.com/jiwonhaha/METR" aria-label="METR on GitHub">GitHub</a>
           </div>
@@ -65,17 +67,17 @@
         <li class="compact">
           <img class="thumbnail" loading="lazy" src="resources/home/blog.jpg" alt="" width="500" height="212">
           <div class="details">
-            <h3><a href="https://jiwonhaha.github.io/jtech-blog/">Jiwon’s Tech Blog <span aria-hidden="true">↗</span></a></h3>
+            <h3><a href="https://jiwonhaha.github.io/jtech-blog/">Jiwon’s Tech Blog <span class="arrow" aria-hidden="true"></span></a></h3>
             <p>Paper reviews and notes on computer vision, graphics, and AI.</p>
           </div>
         </li>
         <li class="compact">
           <img class="thumbnail" loading="lazy" src="passport-control/figures/booths.jpg" alt="" width="960" height="592">
           <div class="details">
-            <h3><a href="passport-control/">Passport Control Simulator <span aria-hidden="true">↗</span></a></h3>
+            <h3><a href="passport-control/">Passport Control Simulator <span class="arrow" aria-hidden="true"></span></a></h3>
             <p>A multiplayer VR airport checkpoint with a playable inspector’s desk in the browser.</p>
             <div class="links" role="group" aria-label="Passport Control Simulator resources">
-              <a class="demo" href="passport-control/#demo">Play the demo</a>
+              <a class="project-page" href="passport-control/" aria-label="Passport Control Simulator project page">Project page</a>
               <a href="resources/passport.pdf" aria-label="Passport Control Simulator report (PDF)">Report</a>
               <a href="https://github.com/jiwonhaha/Passport-control-simulator" aria-label="Passport Control Simulator on GitHub">GitHub</a>
             </div>
@@ -91,7 +93,7 @@
         <li class="compact">
           <img class="thumbnail" loading="lazy" src="resources/home/swaperty.jpg" alt="" width="360" height="360">
           <div class="details">
-            <h3><a href="https://github.com/jiwonhaha/Swaperty">Swaperty <span aria-hidden="true">↗</span></a></h3>
+            <h3><a href="https://github.com/jiwonhaha/Swaperty">Swaperty <span class="arrow" aria-hidden="true"></span></a></h3>
             <p>A home-exchange website for listing properties and requesting swaps.</p>
           </div>
         </li>
