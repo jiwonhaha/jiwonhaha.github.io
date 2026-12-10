@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OBJLoader} from '../../gausscraft/studio/vendor/three/examples/jsm/loaders/OBJLoader.js';
 
 import {createTraveller} from './traveller.js';
-import {boothView, hallView} from './terminal-map.js';
+import {locations, boothView} from './terminal-map.js';
 
 const $ = id => document.getElementById(id);
 const materials = {
@@ -151,10 +151,10 @@ export async function createAirport(act, terminalMap) {
   world.add(rig);
   const camera=new THREE.PerspectiveCamera(57,1,.035,80);
   rig.add(camera);
-  let hall=false;
+  let locationId = 'desk';
   function drawMap() {
     const actor = traveller.person;
-    const cameraLocation = hall && !renderer.xr.isPresenting ? hallView : boothView;
+    const cameraLocation = renderer.xr.isPresenting ? boothView : locations[locationId].position;
     terminalMap.draw(cameraLocation, actor.visible ? [actor.position.x, actor.position.z] : null, traveller.route);
     if (current?.phase === 'arrival') {
       const status = traveller.walking ? 'The next traveller is coming to booth 01.' : 'The traveller is at booth 01.';
@@ -163,20 +163,23 @@ export async function createAirport(act, terminalMap) {
     if (vrMap.visible) mapTexture.needsUpdate = true;
   }
   function viewpoint() {
-    if (hall) {
-      camera.position.set(hallView[0],1.95,hallView[1]);
-      camera.lookAt(.55,1.57,9.4);
-    } else {
-      camera.position.set(boothView[0],1.85,boothView[1]);
-      camera.lookAt(6.88,1.54,8.45);
-    }
+    const {position, name, target} = locations[locationId];
+    camera.position.set(position[0], locationId === 'desk' ? 1.85 : 1.95, position[1]);
+    camera.lookAt(...target);
     drawMap();
-    $('view-name').textContent=hall?'Arrivals hall':'Inspector booth 01';
-    $('view-toggle').textContent=hall?'Return to desk':'View arrivals hall';
+    $('view-name').textContent = name;
+    $('destination').value = locationId;
+    $('view-toggle').textContent = locationId === 'desk' ? 'View arrivals hall' : 'Return to desk';
   }
+  function visit(id) {
+    if (renderer.xr.isPresenting) return;
+    locationId = id;
+    viewpoint();
+  }
+  terminalMap.enableVisits(visit);
   viewpoint();
   $('view-toggle').hidden=false;
-  $('view-toggle').onclick=()=>{hall=!hall;viewpoint();};
+  $('view-toggle').onclick = () => visit(locationId === 'desk' ? 'hall' : 'desk');
   const viewport=$('viewport');
   viewport.append(renderer.domElement);
   const canvas = renderer.domElement;
@@ -239,7 +242,7 @@ export async function createAirport(act, terminalMap) {
     if(zone) act(zone.key);
   }
   renderer.domElement.addEventListener('click', event=>{
-    if (renderer.xr.isPresenting || hall || dragged) return;
+    if (renderer.xr.isPresenting || locationId !== 'desk' || dragged) return;
     const r=renderer.domElement.getBoundingClientRect();
     ray.setFromCamera({x:2*(event.clientX-r.left)/r.width-1,y:1-2*(event.clientY-r.top)/r.height},camera);
     select();

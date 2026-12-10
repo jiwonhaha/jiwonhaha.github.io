@@ -49,12 +49,29 @@ dd { margin: 0; font-weight: 600; }
 .terminal-plan { display: flex; gap: 20px; align-items: center; justify-content: space-evenly; margin: 12px 0 0; padding: 16px; border: 1px solid #d6dade; border-radius: 12px; background: #f3f7f5; }
 .terminal-plan figcaption { flex: 1; max-width: 330px; }
 .terminal-plan h2 { margin-top: 0; }
-#terminal-map { display: block; width: 54%; max-width: 440px; height: auto; }
+#map-window { width: 54%; max-width: 440px; aspect-ratio: 530 / 308; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+#map-window:focus-visible { outline: 2px solid #247dcc; }
+#terminal-map { display: block; width: 100%; height: auto; cursor: grab; }
+#terminal-map:active { cursor: grabbing; }
+.map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 12px 0; }
+.map-tools button { min-width: 32px; padding: 3px 9px; }
+.map-tools output { font-size: .85rem; margin-left: 4px; }
+.map-tools button:disabled { opacity: .48; cursor: default; }
+#destination-label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .9rem; }
+#destination { max-width: 100%; padding: 5px; font: inherit; }
+.map-tools[hidden], #destination-label[hidden] { display: none; }
+.expanded-demo { overflow: hidden; }
+#simulator.is-fullscreen { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; padding: clamp(6px, 1.2vw, 18px); overflow: auto; background: #fafafa; overscroll-behavior: contain; }
+#simulator.is-fullscreen .station { min-height: 60vh; }
+@media(max-width: 760px) {
+  #simulator.is-fullscreen .station { min-height: auto; }
+}
 .map-legend { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: .85rem; }
 .map-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #18556a; }
+.map-legend .viewpoint-key::before { border: 2px solid #18556a; background: white; border-radius: 50%; box-sizing: border-box; }
 .map-legend .traveller-key::before { background: #bd572b; border-radius: 50%; }
 #map-status { margin-top: 10px; font-size: .94rem; }
 @media(max-width: 550px) {
   .terminal-plan { flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; }
-  #terminal-map { width: 100%; }
+  #map-window { width: 100%; }
 }

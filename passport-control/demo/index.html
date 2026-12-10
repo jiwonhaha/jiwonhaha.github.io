@@ -18,10 +18,11 @@
   <main>
     <h1>Inspector’s desk</h1>
     <p class="lead">Interview the traveller, scan their passport, then decide whether to grant entry. Each case follows the original simulation’s March 2024 scenario.</p>
+    <div id="simulator">
     <div class="station">
       <section class="scene" aria-label="Airport view">
         <div id="viewport"><img id="backdrop" src="../figures/booths.jpg" alt="Original airport checkpoint in Unity."></div>
-        <div class="view-controls"><span id="view-name">Airport checkpoint</span><button id="view-toggle" hidden>View arrivals hall</button><button id="vr" hidden>Enter VR</button></div>
+        <div class="view-controls"><span id="view-name">Airport checkpoint</span><button id="view-toggle" hidden>View arrivals hall</button><button id="fullscreen" hidden>Full screen</button><button id="vr" hidden>Enter VR</button></div>
         <p id="scene-status" role="status"></p>
       </section>
       <section class="case" aria-labelledby="case-title">
@@ -34,14 +35,23 @@
     <figure class="terminal-plan">
       <figcaption>
         <h2>Terminal map</h2>
-        <p class="map-legend"><span class="location-key">Your view</span><span class="traveller-key">Traveller</span></p>
+        <p class="map-legend"><span class="location-key">Your view</span><span class="traveller-key">Traveller</span><span class="viewpoint-key" hidden>3D viewpoint</span></p>
+        <div class="map-tools" aria-label="Map zoom controls" role="group" hidden>
+          <button id="zoom-out" aria-label="Zoom out">−</button>
+          <button id="fit-map" title="Reset map zoom and position">Fit map</button>
+          <button id="zoom-in" aria-label="Zoom in">+</button>
+          <output id="zoom-level" aria-label="Map zoom">100%</output>
+        </div>
+        <label id="destination-label" hidden>Visit in 3D <select id="destination"></select></label>
         <p id="map-status">The traveller is approaching booth 01.</p>
       </figcaption>
-      <canvas id="terminal-map" width="530" height="308" role="img" aria-label="Floor plan of the arrivals hall, queue and three inspection booths. The player inspects travellers at booth 01." aria-describedby="map-status"></canvas>
+      <div id="map-window" tabindex="0" role="region" aria-label="Terminal map. Zoom in, then drag or use arrow keys to pan. Select a marked location to visit in 3D."><canvas id="terminal-map" width="530" height="308" role="img" aria-label="Floor plan of the arrivals hall, queue and three inspection booths. The player inspects travellers at booth 01." aria-describedby="map-status"></canvas></div>
     </figure>
+    </div>
     <p class="note">Single-player adaptation of the three-person Unity simulation. The supervisor’s feedback uses the original case answers.</p>
     <noscript>Enable JavaScript to play the inspector demo.</noscript>
   </main>
+  <script type="module" src="fullscreen.js"></script>
   <script type="module" src="desk.js"></script>
 </body>
 </html>
