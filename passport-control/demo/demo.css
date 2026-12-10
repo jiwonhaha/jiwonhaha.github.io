@@ -45,3 +45,16 @@ dd { margin: 0; font-weight: 600; }
 .embedded main { max-width: none; padding: 0; }
 #viewport canvas { touch-action: pan-y; cursor: grab; }
 #viewport canvas:active { cursor: grabbing; }
+
+.terminal-plan { display: flex; gap: 20px; align-items: center; justify-content: space-evenly; margin: 12px 0 0; padding: 16px; border: 1px solid #d6dade; border-radius: 12px; background: #f3f7f5; }
+.terminal-plan figcaption { flex: 1; max-width: 330px; }
+.terminal-plan h2 { margin-top: 0; }
+#terminal-map { display: block; width: 54%; max-width: 440px; height: auto; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: .85rem; }
+.map-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #18556a; }
+.map-legend .traveller-key::before { background: #bd572b; border-radius: 50%; }
+#map-status { margin-top: 10px; font-size: .94rem; }
+@media(max-width: 550px) {
+  .terminal-plan { flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; }
+  #terminal-map { width: 100%; }
+}

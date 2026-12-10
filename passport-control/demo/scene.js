@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import {OBJLoader} from '../../gausscraft/studio/vendor/three/examples/jsm/loaders/OBJLoader.js';
 
+import {createTraveller} from './traveller.js';
+import {boothView, hallView} from './terminal-map.js';
+
 const $ = id => document.getElementById(id);
 const materials = {
   'Material.001': '#394452', DefaultMaterial: '#b9d2db', 'Material.006': '#a4b8c2',
@@ -8,7 +11,7 @@ const materials = {
   'Material.005': '#626f77', 'Material.010': '#77aa68', 'Material.011': '#b65f5c'
 };
 
-export async function createAirport(act) {
+export async function createAirport(act, terminalMap) {
   const airport = await new OBJLoader().loadAsync('assets/airport.obj');
   const renderer = new THREE.WebGLRenderer({antialias: true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -84,9 +87,16 @@ export async function createAirport(act) {
   box(.42,.06,.34,'#283e48',7.76,1.05,8.75);
   const passport=box(.16,.025,.225,'#812f47',7.92,1.065,8.60);
   const band=box(.095,.002,.012,'#e1c585',7.92,1.079,8.64);
-  const skin=surface('#ae8065');
-  const visitor=mesh(new THREE.CapsuleGeometry(.18,.51,5,12),surface('#4b7993'),6.03,1.16,7.26);
-  mesh(new THREE.SphereGeometry(.145,24,16),skin,6.03,1.69,7.26);
+  const traveller = createTraveller();
+  world.add(traveller.person);
+  const mapTexture = new THREE.CanvasTexture(terminalMap.canvas);
+  mapTexture.colorSpace = THREE.SRGBColorSpace;
+  mapTexture.generateMipmaps = false;
+  mapTexture.minFilter = THREE.LinearFilter;
+  const vrMap = mesh(new THREE.PlaneGeometry(1.30, 1.30*308/530),
+    new THREE.MeshBasicMaterial({map: mapTexture}), 8.55, 1.71, 8.78);
+  vrMap.rotation.y = -.5;
+  vrMap.visible = false;
 
   const panel=document.createElement('canvas');
   panel.width=960; panel.height=720;
@@ -132,7 +142,9 @@ export async function createAirport(act) {
     const scanned=['record','feedback'].includes(view.phase);
     passport.position.set(scanned?7.76:7.92,scanned?1.096:1.065,scanned?8.75:8.60);
     band.position.copy(passport.position); band.position.y+=.014; band.position.z+=.04;
-    visitor.material.color.set(['#4b7993','#806d91','#497966','#985f54'][view.index%4]);
+    passport.visible = band.visible = !['feedback','summary'].includes(view.phase);
+    traveller.update(view);
+    drawMap();
   }
 
   const rig=new THREE.Group();
@@ -140,14 +152,25 @@ export async function createAirport(act) {
   const camera=new THREE.PerspectiveCamera(57,1,.035,80);
   rig.add(camera);
   let hall=false;
+  function drawMap() {
+    const actor = traveller.person;
+    const cameraLocation = hall && !renderer.xr.isPresenting ? hallView : boothView;
+    terminalMap.draw(cameraLocation, actor.visible ? [actor.position.x, actor.position.z] : null, traveller.route);
+    if (current?.phase === 'arrival') {
+      const status = traveller.walking ? 'The next traveller is coming to booth 01.' : 'The traveller is at booth 01.';
+      if ($('map-status').textContent !== status) $('map-status').textContent = status;
+    }
+    if (vrMap.visible) mapTexture.needsUpdate = true;
+  }
   function viewpoint() {
     if (hall) {
-      camera.position.set(2.3,1.95,1.4);
+      camera.position.set(hallView[0],1.95,hallView[1]);
       camera.lookAt(.55,1.57,9.4);
     } else {
-      camera.position.set(7.17,1.85,10.30);
-      camera.lookAt(7.04,1.50,8.45);
+      camera.position.set(boothView[0],1.85,boothView[1]);
+      camera.lookAt(6.88,1.54,8.45);
     }
+    drawMap();
     $('view-name').textContent=hall?'Arrivals hall':'Inspector booth 01';
     $('view-toggle').textContent=hall?'Return to desk':'View arrivals hall';
   }
@@ -203,9 +226,13 @@ export async function createAirport(act) {
   resize();
   const ray=new THREE.Raycaster();
   function select() {
-    const hit=ray.intersectObjects([screen,passport])[0];
+    const targets = [screen];
+    if (passport.visible) targets.push(passport);
+    if (current?.phase === 'arrival') targets.push(traveller.person);
+    const hit=ray.intersectObjects(targets,true)[0];
     if (!hit || !current) return;
     if (hit.object===passport && current.phase==='interview') return act('scan');
+    if (current.phase === 'arrival' && hit.object !== screen && hit.object !== passport) return act('ask');
     if (hit.object!==screen) return;
     const x=hit.uv.x*panel.width,y=(1-hit.uv.y)*panel.height;
     const zone=hitZones.find(b=>x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h);
@@ -224,6 +251,7 @@ export async function createAirport(act) {
       rig.position.set(7.03,.18,10.04);
       camera.position.set(0,0,0); camera.rotation.set(0,0,0);
       await renderer.xr.setSession(session);
+      vrMap.visible = true; drawMap();
       $('scene-status').textContent='Point a controller at the monitor and press the trigger.';
     } catch {
       rig.position.set(0,0,0); viewpoint();
@@ -241,9 +269,20 @@ export async function createAirport(act) {
       controller.addEventListener('select',()=>{ray.setFromXRController(controller);select();});
     }
     renderer.xr.addEventListener('sessionend',()=>{
+      vrMap.visible = false;
       rig.position.set(0,0,0); viewpoint(); resize(); $('scene-status').textContent='';
     });
   }
-  renderer.setAnimationLoop(()=>renderer.render(world,camera));
+  let lastTime, lastMapTime = 0;
+  let mapDirty = false;
+  renderer.setAnimationLoop(time => {
+    const elapsed = lastTime === undefined ? 0 : Math.min((time - lastTime) / 1000, .1);
+    lastTime = time;
+    if (traveller.tick(elapsed)) mapDirty = true;
+    if (mapDirty && time - lastMapTime > 65) {
+      drawMap(); lastMapTime = time; mapDirty = false;
+    }
+    renderer.render(world,camera);
+  });
   return {update};
 }
