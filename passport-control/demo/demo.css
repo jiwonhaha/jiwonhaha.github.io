@@ -40,3 +40,8 @@ dd { margin: 0; font-weight: 600; }
   header { min-height: 60px; }
   main { padding-top: 20px; }
 }
+
+.embedded header, .embedded main > h1, .embedded .lead, .embedded .note { display: none; }
+.embedded main { max-width: none; padding: 0; }
+#viewport canvas { touch-action: pan-y; cursor: grab; }
+#viewport canvas:active { cursor: grabbing; }

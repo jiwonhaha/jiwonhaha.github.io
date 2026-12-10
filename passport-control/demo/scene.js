@@ -156,7 +156,42 @@ export async function createAirport(act) {
   $('view-toggle').onclick=()=>{hall=!hall;viewpoint();};
   const viewport=$('viewport');
   viewport.append(renderer.domElement);
-  renderer.domElement.setAttribute('aria-label','Interactive 3D airport. The adjacent desk controls perform all case actions.');
+  const canvas = renderer.domElement;
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', '3D airport. Drag or use arrow keys to look around. Press Home to reset the view.');
+  let gesture;
+  let dragged = false;
+  const angles = new THREE.Euler(0, 0, 0, 'YXZ');
+  function look(yaw, pitch) {
+    angles.setFromQuaternion(camera.quaternion, 'YXZ');
+    angles.y += yaw;
+    angles.x = THREE.MathUtils.clamp(angles.x + pitch, -1.35, 1.35);
+    camera.quaternion.setFromEuler(angles);
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (renderer.xr.isPresenting || !event.isPrimary || event.button !== 0) return;
+    dragged = false;
+    gesture = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!gesture || gesture.id !== event.pointerId || renderer.xr.isPresenting) return;
+    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+    if (!dragged && Math.hypot(dx, dy) < 5) return;
+    dragged = true;
+    look(dx * .005, dy * .005);
+    gesture.x = event.clientX;
+    gesture.y = event.clientY;
+  });
+  canvas.addEventListener('lostpointercapture', () => { gesture = null; });
+  canvas.addEventListener('keydown', event => {
+    if (renderer.xr.isPresenting) return;
+    const directions = {ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12]};
+    if (event.key === 'Home') viewpoint();
+    else if (Object.hasOwn(directions, event.key)) look(...directions[event.key]);
+    else return;
+    event.preventDefault();
+  });
   function resize() {
     if (renderer.xr.isPresenting) return;
     const {width,height}=viewport.getBoundingClientRect();
@@ -177,7 +212,7 @@ export async function createAirport(act) {
     if(zone) act(zone.key);
   }
   renderer.domElement.addEventListener('click', event=>{
-    if (renderer.xr.isPresenting || hall) return;
+    if (renderer.xr.isPresenting || hall || dragged) return;
     const r=renderer.domElement.getBoundingClientRect();
     ray.setFromCamera({x:2*(event.clientX-r.left)/r.width-1,y:1-2*(event.clientY-r.top)/r.height},camera);
     select();

@@ -1,8 +1,8 @@
 .project-header { padding-top: clamp(30px, 5vw, 62px); }
-.home-mark { display: inline-flex; margin-bottom: 14px; border-radius: 8px; }
-.home-mark img { display: block; }
 .credit { margin: 0 0 19px; font-size: .94rem; }
 .lobby { max-width: 555px; margin-inline: auto; }
-.try-demo { text-align: center; }
-.demo-link { display: inline-block; margin-top: 8px; padding: 9px 20px; border-radius: 999px; background: #363636; color: white; text-decoration: none; }
-.demo-link:hover { background: #171717; }
+.inline-demo { margin: 0 auto 48px; scroll-margin-top: 16px; }
+.inline-demo h2 { margin-bottom: 8px; }
+.inline-demo > p { max-width: 768px; margin: 0 auto 14px; text-align: center; }
+#desk-frame { display: block; width: 100%; height: 420px; border: 0; }
+.inline-demo .play-help { margin: 10px auto 0; color: #555; font-size: .875rem; }

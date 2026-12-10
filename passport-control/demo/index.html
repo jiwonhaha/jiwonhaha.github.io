@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inspector’s desk · Passport Control Simulator</title>
   <link rel="icon" type="image/svg+xml" href="../../resources/favicon.svg">
+  <script>
+    if (window.parent !== window && new URLSearchParams(location.search).has('embed')) {
+      document.documentElement.classList.add('embedded');
+    }
+  </script>
   <link rel="stylesheet" href="demo.css">
   <script type="importmap">{"imports":{"three":"../../gausscraft/studio/vendor/three/build/three.module.min.js"}}</script>
 </head>
