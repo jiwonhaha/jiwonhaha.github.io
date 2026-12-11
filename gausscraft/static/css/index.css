@@ -8,6 +8,19 @@ body {
   font-family: 'Noto Sans', sans-serif;
 }
 
+.navbar-item.portfolio-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.portfolio-home img {
+  width: 40px;
+  height: auto;
+  max-height: none;
+}
+
 
 .footer .icon-link {
     font-size: 25px;
