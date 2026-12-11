@@ -8,17 +8,14 @@ body {
   font-family: 'Noto Sans', sans-serif;
 }
 
-.navbar-item.portfolio-home {
+.home-mark {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
+  margin-bottom: 14px;
+  border-radius: 8px;
 }
 
-.portfolio-home img {
-  width: 40px;
-  height: auto;
-  max-height: none;
+.home-mark img {
+  display: block;
 }
 
 
@@ -64,6 +61,7 @@ body {
 }
 
 .publication-header .hero-body {
+  padding-top: clamp(30px, 5vw, 62px);
 }
 
 .publication-title {
