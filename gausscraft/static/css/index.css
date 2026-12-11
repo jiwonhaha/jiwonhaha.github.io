@@ -88,7 +88,7 @@ body {
 }
 
 .publication-authors a {
-   color: hsl(204, 86%, 53%) !important;
+    color: #2069a2;
 }
 
 .publication-authors a:hover {
