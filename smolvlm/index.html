@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Jiwon Park’s Camera QA app through recorded SmolVLM answers about a NASA portrait and a caption from a camera session.">
+  <title>SmolVLM Camera QA · Jiwon Park</title>
+  <link rel="icon" type="image/svg+xml" href="../resources/favicon.svg?v=wide-cut">
+  <link rel="stylesheet" href="../metr/style.css">
+  <link rel="stylesheet" href="project.css">
+</head>
+<body>
+  <header class="publication-header">
+    <a class="home-mark" href="../" aria-label="Jiwon Park homepage"><img src="../resources/wide-cut.svg" width="40" height="40" alt=""></a>
+    <h1>SmolVLM Camera QA</h1>
+    <p class="byline"><a href="../">Jiwon Park</a></p>
+    <p class="intro">Ask about a photo or caption a camera frame. The phone supplies the image and an Apple Silicon Mac runs the vision-language model.</p>
+  </header>
+  <main>
+    <section class="photo-example" aria-labelledby="photo-title">
+      <figure>
+        <img class="portrait" src="astronaut.jpg" width="512" height="512" alt="Astronaut Eileen Collins in an orange suit holding a helmet, with a flag and a model space shuttle behind her.">
+        <figcaption>NASA portrait of Eileen Collins, via <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut">scikit-image</a>.</figcaption>
+      </figure>
+      <div class="questions">
+        <h2 id="photo-title">One photo, three questions</h2>
+        <p>Open a question to see the answer recorded from SmolVLM-Instruct (8-bit) on this portrait.</p>
+        <details open>
+          <summary>What color is the astronaut’s suit?</summary>
+          <blockquote>Orange.</blockquote>
+        </details>
+        <details>
+          <summary>What is the astronaut holding?</summary>
+          <blockquote>Helmet.</blockquote>
+        </details>
+        <details>
+          <summary>What can you see in the background?</summary>
+          <blockquote>Flag and rocket.</blockquote>
+        </details>
+      </div>
+    </section>
+    <section class="prose" aria-labelledby="camera-title">
+      <h2 id="camera-title">From a frame to a caption</h2>
+      <p>In camera mode, the phone sends one frame to the Mac. When a caption comes back, the app displays it and waits 1.5 seconds before sampling again. This capture shows the original SmolVLM session using the portrait as a camera feed.</p>
+      <figure class="method-figure">
+        <img loading="lazy" src="live-session.webp" width="1200" height="847" alt="Camera QA’s live view with the astronaut portrait above its caption and controls to read the description aloud or save a frame.">
+        <figcaption>SmolVLM’s caption: “A woman in an orange spacesuit with a white background and a flag on the left.”</figcaption>
+      </figure>
+      <p>The original app used SmolVLM. The current version runs a 4-bit Qwen3-VL-8B-Instruct checkpoint on the Mac and supports English and Korean. In photo mode, it keeps up to three earlier exchanges so visitors can ask follow-up questions about the same image.</p>
+    </section>
+  </main>
+  <footer><a href="../">Jiwon Park</a></footer>
+</body>
+</html>

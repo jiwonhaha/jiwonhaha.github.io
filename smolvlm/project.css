@@ -1,0 +1,20 @@
+.intro { max-width: 54ch; margin: 0 auto; }
+.photo-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.photo-example figure { background: #f5f6f4; }
+.portrait { display: block; width: 100%; height: auto; }
+.photo-example figcaption { padding: 10px 16px; font-size: .85rem; }
+.questions { padding: clamp(18px, 3vw, 36px); align-self: center; }
+.questions h2 { text-align: left; margin: 0; }
+.questions > p { margin: 12px 0 24px; }
+.questions details { border-top: 1px solid var(--line); }
+.questions summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+.questions blockquote { margin: 0 0 16px; padding-left: 12px; border-left: 3px solid #2069a2; }
+@media (max-width: 660px) {
+  .photo-example { grid-template-columns: 1fr; }
+}
