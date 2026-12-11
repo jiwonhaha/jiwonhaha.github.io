@@ -1,6 +1,5 @@
 .project-header { padding-top: clamp(30px, 5vw, 62px); }
-main { padding-bottom: 40px; }
-.credit { margin: 0; font-size: .94rem; }
+.credit { margin: 0 0 19px; font-size: .94rem; }
 .lobby { max-width: 555px; margin-inline: auto; }
 .inline-demo { margin: 0 auto 48px; scroll-margin-top: 16px; }
 .inline-demo h2 { margin-bottom: 8px; }
