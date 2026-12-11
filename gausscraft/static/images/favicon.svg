@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-  <title id="title">Jiwon Park monogram</title>
-  <rect width="128" height="128" rx="29" fill="#152e3e"/>
-  <g transform="translate(21 1) scale(.94) skewX(-11)">
-    <path fill="#fff8e9" d="M33 32h23v42c0 16-10 26-25 26-10 0-18-5-22-13l12-8c2 5 5 7 10 7 7 0 11-5 11-13V46H33z"/>
-    <path fill="#75dbbd" fill-rule="evenodd" d="M62 32h24c16 0 26 8 26 22S102 77 86 77H76v19l-14 7zm14 14v17h10c7 0 12-3 12-9s-5-8-12-8z"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" aria-label="Jiwon Park" role="img"><style>path{fill:#304DB5}@media (prefers-color-scheme:dark){path{fill:#AABEFF}}</style><path d="M6 3H13.5L15.5 5 15 7.2 12.4 9.5H9.5L10 7.5H12L13.2 6.4 13.3 5.7 12.7 5H9.3L7.7 11 5.3 13H2L.5 11.2 2.2 9.9 3.3 11H4.8L5.9 10.2 7.3 5H5.5Z"/></svg>

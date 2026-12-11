@@ -17,8 +17,10 @@ overlay = Path(__file__).resolve().parent
 
 # Keep the portfolio link available on every route in the demo.
 template = frontend / 'public/index.html'
-template.write_text(template.read_text().replace('<div id="root">',
-                    (overlay / 'portfolio-nav.html').read_text() + '<div id="root">'))
+html = template.read_text().replace('href="%PUBLIC_URL%/logo.ico"',
+                                    'type="image/svg+xml" href="../resources/favicon.svg?v=wide-cut"')
+template.write_text(html.replace('<div id="root">',
+                                 (overlay / 'portfolio-nav.html').read_text() + '<div id="root">'))
 
 def change(file, before, after):
     path = src / file

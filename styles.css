@@ -24,8 +24,8 @@ a:focus-visible { outline: 3px solid #1875ba; outline-offset: 4px; border-radius
 .site-header { border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 2; }
 .nav-bar, .brand, nav, .links, .contact-bar, .social { display: flex; align-items: center; }
 .nav-bar { min-height: 64px; justify-content: space-between; gap: 12px; }
-.brand { gap: 10px; color: var(--ink); font-weight: 700; letter-spacing: -.025em; text-decoration: none; }
-.brand img { width: 35px; height: 35px; border-radius: 20%; }
+.brand { gap: 8px; min-height: 44px; color: var(--ink); font-weight: 700; letter-spacing: -.025em; text-decoration: none; white-space: nowrap; }
+.brand img { width: 40px; height: auto; }
 nav { gap: clamp(.75rem, 2.5vw, 2.25rem); }
 nav a, .social a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: .94rem; font-weight: 550; }
 
@@ -77,7 +77,7 @@ footer { background: #eaf1f2; border-top: 1px solid var(--line); }
   .nav-bar { min-height: 56px; }
   nav a { font-size: .875rem; }
   .brand { gap: 6px; }
-  .brand img { width: 30px; height: 30px; }
+  .brand img { width: 32px; }
   .profile { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; padding-block: 1.8rem; }
   .profile-copy { display: contents; }
   h1 { grid-area: 1 / 1; }
@@ -93,4 +93,8 @@ footer { background: #eaf1f2; border-top: 1px solid var(--line); }
   .details p { font-size: .94rem; }
   .links { gap: .1rem .9rem; }
   .contact-bar { flex-wrap: wrap; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .site-header { --paper: #192d3a; --ink: #f9fbfa; --line: #405461; }
 }
