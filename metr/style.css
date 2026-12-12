@@ -103,7 +103,7 @@ footer { border-top: 1px solid #eee; text-align: center; padding: 28px 16px; mar
   font-family: "Google Sans", sans-serif;
 }
 
-.publication-page .publication-header { text-wrap: balance; }
+.publication-page .publication-header { padding-inline: 1.5rem; }
 
 .publication-page h1,
 .publication-page h2,
@@ -113,10 +113,21 @@ footer { border-top: 1px solid #eee; text-align: center; padding: 28px 16px; mar
   letter-spacing: normal;
 }
 
-.publication-page h1 { font-size: 3rem; overflow-wrap: anywhere; }
+.publication-page h1 {
+  max-width: none;
+  margin: 0 0 1.5rem;
+  font-size: 3rem;
+  overflow-wrap: anywhere;
+}
+
+.publication-page .byline, .publication-page .credit {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.publication-page .publication-links { margin-top: 17px; }
 .publication-page h2 { font-size: 2rem; }
 .publication-page .prose h3 { font-size: 1.5rem; }
-.publication-page .byline, .publication-page .credit { font-size: 1.25rem; }
 .publication-page figcaption, .publication-page caption,
 .publication-page .demo-note, .publication-page footer { font-size: 1rem; }
 
