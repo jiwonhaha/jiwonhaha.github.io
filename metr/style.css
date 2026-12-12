@@ -41,8 +41,8 @@ h1 {
 .home-mark img { display: block; }
 
 .byline { margin: 15px 0; font-size: 1.05rem; }
-.byline a { text-decoration: none; }
-.byline a:hover { text-decoration: underline; }
+.byline a, .credit a { text-decoration: none; }
+.byline a:hover, .credit a:hover { text-decoration: underline; }
 
 .publication-links, .actions {
   display: flex;
@@ -85,6 +85,40 @@ tbody th { font-weight: 400; }
 .metr-row th, .metr-row td { font-weight: 700; }
 .demo-note { margin: 12px auto 0; text-align: center; }
 footer { border-top: 1px solid #eee; text-align: center; padding: 28px 16px; margin-top: 60px; font-size: .9rem; }
+
+/* Match GaussCraft's publication typography on METR and Passport Control. */
+.publication-page {
+  font: 16px/1.5 "Noto Sans", sans-serif;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+.publication-page h1,
+.publication-page .byline,
+.publication-page .credit,
+.publication-page .teaser {
+  font-family: "Google Sans", sans-serif;
+}
+
+.publication-page .publication-header { text-wrap: balance; }
+
+.publication-page h1,
+.publication-page h2,
+.publication-page .prose h3 {
+  font-weight: 600;
+  line-height: 1.125;
+  letter-spacing: normal;
+}
+
+.publication-page h1 { font-size: 3rem; overflow-wrap: anywhere; }
+.publication-page h2 { font-size: 2rem; }
+.publication-page .prose h3 { font-size: 1.5rem; }
+.publication-page .byline, .publication-page .credit { font-size: 1.25rem; }
+.publication-page figcaption, .publication-page caption,
+.publication-page .demo-note, .publication-page footer { font-size: 1rem; }
 
 .explorer {
   display:grid;
@@ -285,4 +319,8 @@ label:has(input:disabled) {
   .prose, .demo-section { margin-top: 36px; }
   .pair { gap: 5px; }
   th, td { padding: 8px 5px; font-size: .88rem; }
+}
+
+@media (max-width: 340px) {
+  .publication-page .publication-header { padding-inline: 12px; }
 }
